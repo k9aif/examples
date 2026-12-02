@@ -18,10 +18,9 @@ The host maps one-to-one onto this repo: one folder per example, one path per fo
 
 | URL | Serves | Folder |
 |---|---|---|
-| `examples.k9x.ai/` | 301 to https://k9x.ai/examples (the one catalog); no landing page here | Cloudflare redirect rule |
-| `examples.k9x.ai/openai/` | the OpenAI Agents SDK example (today's openai.k9x.ai) | `k9x_openai_bedrock/openai/` |
+| `examples.k9x.ai/` | the OpenAI Agents SDK example, the default (today's openai.k9x.ai, unchanged) | `k9x_openai_bedrock/openai/` |
 | `examples.k9x.ai/invoices/` | poisoned invoices: the lethal trifecta demo | `poisoned_invoices/` (new) |
-| `openai.k9x.ai/*` | 301 to `examples.k9x.ai/openai/*`, path kept | Cloudflare redirect rule |
+| `openai.k9x.ai/*` | keeps working (same container); later, optionally, 301 to `examples.k9x.ai/*`, path kept | tunnel / redirect rule |
 
 `openai.k9x.ai` must keep working: the advanced video (youtu.be/4UJ4-Gyn_qY), the blog and K9X HIL
 cases already link to it. Same mechanism as patterns.k9x.ai → k9x.ai/patterns.html.
@@ -32,9 +31,8 @@ One Cloudflare tunnel hostname, path rules in the tunnel's ingress, one containe
 
 | Path rule | Target |
 |---|---|
-| `^/openai(/.*)?$` | `localhost:8121` (existing container) |
 | `^/invoices(/.*)?$` | `localhost:8122` |
-| everything else | 301 to https://k9x.ai/examples (redirect rule, before the tunnel) |
+| everything else | `localhost:8121`, the OpenAI example (the default) |
 
 It is the tunnel that serves openai.k9x.ai today, with `examples.k9x.ai` **added** as a hostname, not
 renamed from it: the redirect rule for openai.k9x.ai needs that hostname to keep a proxied DNS record,
@@ -43,30 +41,31 @@ and a rename before `BASE_PATH` would move the OpenAI pages to `/` first and to 
 | When | Cloudflare change |
 |---|---|
 | Now (optional) | add `examples.k9x.ai` → `localhost:8121`; nothing breaks |
-| After `BASE_PATH` | the path rules above |
-| Then | redirect rule `openai.k9x.ai/*` → `examples.k9x.ai/openai/*`; keep the proxied DNS record |
+| Done 2026-12-02 | `examples.k9x.ai` added; `/invoices` → 8122 above the default → 8121 |
+| Later, optional | redirect rule `openai.k9x.ai/*` → `examples.k9x.ai/*`; keep the proxied DNS record |
+
+The OpenAI example owns the root, so it needs no `BASE_PATH` and no migration. The cost: its paths
+share one namespace with every other example's prefix. A new example's prefix must not be one of the
+OpenAI app's paths: `/static`, `/api`, `/app`, `/ap`, `/login`, `/logout`, `/patterns`, `/guardrails`,
+`/health`.
 
 Separate containers, not one app: the invoice demo needs Docling Serve and vLLM, the OpenAI one
 doesn't, and a crash or a rebuild of one must not take the other down.
 
-The tunnel doesn't strip the prefix, so each app serves under its own path:
+The tunnel doesn't strip the prefix, so every example except the default serves under its own path:
 
-- One setting per app, `BASE_PATH` (empty locally, `/openai` in the container). The app mounts itself
+- One setting per app, `BASE_PATH` (empty locally, `/invoices` in the container). The app mounts itself
   under it (`outer.mount(BASE_PATH, app)`), so `./run.sh` on a laptop still serves at `/`.
-- Pages stop using absolute URLs. The OpenAI example has about 60 (`href="/..."`, `src="/static/..."`,
-  `fetch("/api/...")`) across `webui/static/*.html`. They become relative, or take the base from one
-  `<base href>` the server fills in. This is the only real migration work.
+- Pages use relative URLs, or take the base from one `<base href>` the server fills in, so the same
+  pages work at `/` locally and under the prefix in the container.
 - The sign-in cookie is set with `path=BASE_PATH`, so examples never share or overwrite each other's
   sessions.
-- Check after the move: every page, the AP run, the HIL hand-off and the resume link from K9X HIL,
-  and the old openai.k9x.ai URLs through the redirect.
 
 ## No landing page
 
 The catalog of examples is https://k9x.ai/examples (`doit/examples.html`): every example, live and
-code-only, in the site's own style. examples.k9x.ai has no page of its own; it is only where live
-examples run, and its root redirects to the catalog. Each live example gets a card there linking to its
-path, OpenAI first.
+code-only, in the site's own style. examples.k9x.ai has no page of its own: its root is the OpenAI
+example, the default. Each live example gets a card in the catalog linking to its path.
 
 Add the host to the k9x dashboard (`apps.yaml`) and the ecosystem catalog, as every hosted service is.
 
@@ -100,10 +99,8 @@ Fictional vendors and people only.
 
 1. `poisoned_invoices/` runs locally end to end, at `/`.
 2. `BASE_PATH` in it, container, tunnel rule; `examples.k9x.ai/invoices/` live; a card for it in https://k9x.ai/examples.
-3. `BASE_PATH` in the OpenAI example; check every page under `/openai/`.
-4. Redirect rule for openai.k9x.ai; check the old links (video, blog, HIL cases).
-5. Root redirect to https://k9x.ai/examples; catalog links point at the new paths; dashboard entry;
-   blog links updated to the new URLs.
+3. Card in https://k9x.ai/examples, dashboard entry, blog post links to `examples.k9x.ai/invoices/`.
+4. Later, optional: openai.k9x.ai → examples.k9x.ai redirect.
 
 ## Open questions
 
