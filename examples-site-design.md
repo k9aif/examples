@@ -36,6 +36,16 @@ One Cloudflare tunnel hostname, path rules in the tunnel's ingress, one containe
 | `^/invoices(/.*)?$` | `localhost:<port>` (next free port in the PowerAI list) |
 | catch-all | landing container |
 
+It is the tunnel that serves openai.k9x.ai today, with `examples.k9x.ai` **added** as a hostname, not
+renamed from it: the redirect rule for openai.k9x.ai needs that hostname to keep a proxied DNS record,
+and a rename before `BASE_PATH` would move the OpenAI pages to `/` first and to `/openai` later.
+
+| When | Cloudflare change |
+|---|---|
+| Now (optional) | add `examples.k9x.ai` → `localhost:8121`; nothing breaks |
+| After `BASE_PATH` | the path rules above |
+| Then | redirect rule `openai.k9x.ai/*` → `examples.k9x.ai/openai/*`; keep the proxied DNS record |
+
 Separate containers, not one app: the invoice demo needs Docling Serve and vLLM, the OpenAI one
 doesn't, and a crash or a rebuild of one must not take the other down.
 
