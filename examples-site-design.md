@@ -63,7 +63,13 @@ The tunnel doesn't strip the prefix, so each app serves under its own path:
 
 ## Landing page
 
-Static, driven by `site/examples.yaml` (title, one line, path, blog post, framework features used, status).
+`examples.k9x.ai/` becomes the home of every example, replacing the OpenAI pages served there for now.
+Driven by `site/examples.yaml` (title, one line, path, blog post, framework features used), cards in the
+file's order: the OpenAI Agents SDK example first, then poisoned invoices, then each new one.
+
+Each card shows whether the example is live right now, from its own `/health`, checked by the landing
+server and cached for a minute (not one request per visitor). A card for an example that is down stays
+listed and says so; one not yet deployed says "coming".
 Follows the k9x.ai landing standard and palette: hero, cards, how it works, sign-in where an example
 has one. No per-example vendor framing on the landing: the openai.k9x.ai audience arrives through the
 redirect straight at `/openai/` and never has to read past K9X names to get there.
