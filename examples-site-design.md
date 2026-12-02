@@ -33,7 +33,7 @@ One Cloudflare tunnel hostname, path rules in the tunnel's ingress, one containe
 | Path rule | Target |
 |---|---|
 | `^/openai(/.*)?$` | `localhost:8121` (existing container) |
-| `^/invoices(/.*)?$` | `localhost:<port>` (next free port in the PowerAI list) |
+| `^/invoices(/.*)?$` | `localhost:8122` |
 | catch-all | landing container |
 
 It is the tunnel that serves openai.k9x.ai today, with `examples.k9x.ai` **added** as a hostname, not
@@ -106,6 +106,6 @@ Fictional vendors and people only.
 
 ## Open questions
 
-1. Port for the invoices container.
+1. Port for the invoices container: 8122 (next after openai 8121; confirm free on PowerAI).
 2. Does `/invoices` need a sign-in, like the OpenAI example's AP page, or is a per-visitor cap enough?
 3. Bedrock: when it's built, `/bedrock` under the same host, or part of `/openai`'s page?
