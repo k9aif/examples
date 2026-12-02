@@ -35,8 +35,7 @@ One Cloudflare tunnel hostname, path rules in the tunnel's ingress, one containe
 | everything else | `localhost:8121`, the OpenAI example (the default) |
 
 It is the tunnel that serves openai.k9x.ai today, with `examples.k9x.ai` **added** as a hostname, not
-renamed from it: the redirect rule for openai.k9x.ai needs that hostname to keep a proxied DNS record,
-and a rename before `BASE_PATH` would move the OpenAI pages to `/` first and to `/openai` later.
+renamed from it, so every existing openai.k9x.ai link (video, blog, K9X HIL cases) keeps working.
 
 | When | Cloudflare change |
 |---|---|
@@ -58,8 +57,8 @@ The tunnel doesn't strip the prefix, so every example except the default serves 
   under it (`outer.mount(BASE_PATH, app)`), so `./run.sh` on a laptop still serves at `/`.
 - Pages use relative URLs, or take the base from one `<base href>` the server fills in, so the same
   pages work at `/` locally and under the prefix in the container.
-- The sign-in cookie is set with `path=BASE_PATH`, so examples never share or overwrite each other's
-  sessions.
+- The sign-in cookie is set with `path=BASE_PATH` and a name of its own (the OpenAI example's cookie
+  has path `/`, so it reaches every prefix), so examples never share or overwrite each other's sessions.
 
 ## No landing page
 
