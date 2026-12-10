@@ -443,13 +443,19 @@
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var samples = {}, polling = null, current = null;
 
-  // tabs
+  // tabs: each has an address (#architecture), so a link can open it directly
+  function showTab(name) {
+    [].forEach.call(document.querySelectorAll(".dg-tab"), function (x) { x.setAttribute("aria-selected", x.dataset.tab === name); });
+    $("tab-try").hidden = name !== "try"; $("tab-arch").hidden = name !== "arch";
+  }
   [].forEach.call(document.querySelectorAll(".dg-tab"), function (b) {
     b.addEventListener("click", function () {
-      [].forEach.call(document.querySelectorAll(".dg-tab"), function (x) { x.setAttribute("aria-selected", x === b); });
-      $("tab-try").hidden = b.dataset.tab !== "try"; $("tab-arch").hidden = b.dataset.tab !== "arch";
+      showTab(b.dataset.tab);
+      history.replaceState(null, "", b.dataset.tab === "arch" ? "#architecture" : location.pathname + location.search);
     });
   });
+  if (location.hash === "#architecture") showTab("arch");
+  window.addEventListener("hashchange", function () { showTab(location.hash === "#architecture" ? "arch" : "try"); });
 
   fetch("api/samples").then(function (r) { return r.json(); }).then(function (d) {
     var html = "";
