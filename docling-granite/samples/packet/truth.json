@@ -316,7 +316,7 @@
     },
     {
       "id": "tax_form",
-      "text": "the vendor's tax form",
+      "text": "a vendor tax information form",
       "types": [
         "vendor_tax_form"
       ]

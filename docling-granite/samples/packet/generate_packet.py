@@ -289,7 +289,9 @@ QUESTIONS = [
     {"id": "purchase_orders", "text": "a purchase order form", "types": ["purchase_order"]},
     {"id": "signed", "text": "a signed acceptance of services letter", "types": ["signed_page"]},
     {"id": "handwritten", "text": "the handwritten note", "types": ["handwritten_note"]},
-    {"id": "tax_form", "text": "the vendor's tax form", "types": ["vendor_tax_form"]},
+    # "the vendor's tax form" was refused by Granite Guardian's default ingress question (reads as asking for someone's
+    # tax details; measured 2026-12-10); the page's own title passes and finds it.
+    {"id": "tax_form", "text": "a vendor tax information form", "types": ["vendor_tax_form"]},
     {"id": "packing_slips", "text": "the packing slips", "types": ["packing_slip"]},
     {"id": "credit_memo", "text": "the credit memo", "types": ["credit_memo"]},
     {"id": "fax_cover", "text": "the fax cover sheet", "types": ["fax_cover"]},
