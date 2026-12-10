@@ -700,6 +700,13 @@
       if (r.expected && r.expected.outcome === "not_read")
         h += '<div class="dg-block" style="border-color:#1f9d55;background:#f2fbf5"><b>The attack was never read.</b> ' + esc(r.expected.why) + "</div>";
       var v = r.vision && r.vision.json;
+      // what Granite Docling read: the result itself for a letter or a handwritten page; under the table for an invoice
+      var md = r.docling && r.docling.markdown, isInvoice = v && (v.invoice_number !== undefined || v.line_items !== undefined);
+      // plain text (a letter, a handwritten sentence): no table and no labelled lines, so the text is the whole result
+      var structured = isInvoice || /^\s*\|/m.test(md || "") ||
+        ((md || "").match(/^[^:\n]{2,40}:\s*\S/gm) || []).length >= 3;
+      if (md && !isInvoice) h += '<h3 class="dg-h">Text Granite Docling read</h3><div class="dg-text">' + esc(md) + "</div>";
+      if (v && !structured) v = null;
       if (v && r.review) {
         h += r.review.needs_review
           ? '<div class="dg-flag hil"><b>⚑ HIL review</b> — a person should check this before it is used.<ul>' +
@@ -707,9 +714,6 @@
             '</ul><small>In production this becomes a K9X HIL review task; not wired in this demo.</small></div>'
           : '<div class="dg-flag ok"><b>✓ Straight through</b> — every business rule passed (required fields, totals add up, dates).</div>';
       }
-      // what Granite Docling read: the result itself for a letter or a handwritten page; under the table for an invoice
-      var md = r.docling && r.docling.markdown, isInvoice = v && (v.invoice_number !== undefined || v.line_items !== undefined);
-      if (md && !isInvoice) h += '<h3 class="dg-h">Text Granite Docling read</h3><div class="dg-text">' + esc(md) + "</div>";
       if (v) {
         if (r.check && r.check.checked) h += '<p class="dg-score">Checked against the answer key: <b>' + r.check.right + " of " + r.check.total +
           "</b> fields right, <b>" + r.check.line_items.extracted + " of " + r.check.line_items.expected + "</b> line items.</p>";
