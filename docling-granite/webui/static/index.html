@@ -308,7 +308,7 @@
         <text x="80" y="242" text-anchor="middle" font-size="12" fill="#5b6475">sample or upload</text>
         <line x1="140" y1="225" x2="188" y2="225" stroke="#5b6475" stroke-width="1.6" marker-end="url(#a)"/>
         <rect x="190" y="30" width="520" height="410" rx="14" fill="#fff" stroke="#2f55a4" stroke-width="1.6"/>
-        <text x="210" y="58" font-size="14" font-weight="700" fill="#2f55a4">PowerAI · container (examples.k9x.ai/docling-granite)</text>
+        <text x="210" y="58" font-size="14" font-weight="700" fill="#2f55a4">PowerAI (PowerSpec-AI90) · container</text>
         <rect x="210" y="76" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
         <text x="450" y="104" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">Job queue</tspan> · 1 running, ≤ 5 waiting, 1 per visitor</text>
         <rect x="210" y="136" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
@@ -327,7 +327,7 @@
         <text x="450" y="384" text-anchor="middle" font-size="12.5" fill="#5b6475">K9JsonOutputFilter: the output must be a JSON object, or the step fails</text>
         <text x="450" y="406" text-anchor="middle" font-size="12.5" fill="#5b6475">K9 Model Router: an image needs a model marked "vision"</text>
         <rect x="760" y="60" width="280" height="200" rx="14" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
-        <text x="776" y="88" font-size="14" font-weight="700" fill="#1d2330">Mac mini M5 Pro · Apple GPU (LAN)</text>
+        <text x="776" y="88" font-size="14" font-weight="700" fill="#1d2330">Mac mini M5 Pro (Ravis-Mac-Mini)</text>
         <rect x="780" y="104" width="240" height="60" rx="8" fill="#f6f8fb" stroke="#c9d1de"/>
         <text x="900" y="129" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Docling V2</text>
         <text x="900" y="148" text-anchor="middle" font-size="12" fill="#5b6475">Docling Serve · :5002</text>
@@ -335,7 +335,7 @@
         <text x="900" y="203" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Vision 5.0 4B</text>
         <text x="900" y="222" text-anchor="middle" font-size="12" fill="#5b6475">MLX · OpenAI-compatible · :11435</text>
         <rect x="760" y="300" width="280" height="110" rx="14" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
-        <text x="776" y="328" font-size="14" font-weight="700" fill="#1d2330">PowerAI · RTX 5090</text>
+        <text x="776" y="328" font-size="14" font-weight="700" fill="#1d2330">PowerAI (PowerSpec-AI90) · RTX 5090</text>
         <rect x="780" y="342" width="240" height="52" rx="8" fill="#fff4e5" stroke="#e0a84a"/>
         <text x="900" y="365" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Guardian 8B</text>
         <text x="900" y="383" text-anchor="middle" font-size="12" fill="#5b6475">Ollama · fail closed</text>
@@ -343,6 +343,20 @@
         <path d="M674 310 C 720 290, 740 215, 778 208" fill="none" stroke="#5b6475" stroke-width="1.4" marker-end="url(#a)"/>
         <path d="M674 251 C 720 280, 740 360, 778 368" fill="none" stroke="#e0a84a" stroke-width="1.4" marker-end="url(#a)"/>
       </svg>
+      <h3 class="dg-h">Where it runs</h3>
+      <table class="dg-table">
+        <thead><tr><th>Component</th><th>Host</th><th>Hardware</th><th>Port</th></tr></thead>
+        <tbody>
+          <tr><td>The page you're looking at: pick or upload, see the results</td><td><b>Your browser</b></td><td>any</td><td></td></tr>
+          <tr><td>The app: job queue, IntakeOrchestrator, the squad and its agents, k9x Shield</td><td><b>PowerAI</b> · PowerSpec-AI90 · Podman container</td><td>AMD Ryzen 9 9950X, 16 cores, 64 GB, Ubuntu</td><td>8123</td></tr>
+          <tr><td>Granite Guardian 8B</td><td><b>PowerAI</b> · PowerSpec-AI90 · Ollama</td><td>NVIDIA RTX 5090, 32 GB</td><td>11434</td></tr>
+          <tr><td>Granite Docling V2 (Docling Serve)</td><td><b>Mac mini M5 Pro</b> · Ravis-Mac-Mini</td><td>Apple M5 Pro, 16-core GPU, 24 GB unified memory, MLX</td><td>5002</td></tr>
+          <tr><td>Granite Vision 5.0 4B</td><td><b>Mac mini M5 Pro</b> · Ravis-Mac-Mini</td><td>same</td><td>11435</td></tr>
+          <tr><td>The public address, examples.k9x.ai/docling-granite</td><td>Cloudflare Tunnel from PowerAI</td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:10px">Three places: your browser, PowerAI and the Mac mini. PowerAI and the Mac mini sit on one home network. Only the page goes out to the internet, through the
+        Cloudflare tunnel; the model servers answer on the local network only.</p>
       <h3 class="dg-h">K9-AIF pieces it uses</h3>
       <table class="dg-table">
         <thead><tr><th>Piece</th><th>What it does here</th></tr></thead>
