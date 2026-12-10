@@ -95,6 +95,8 @@
     .dg-flag.hil ul { margin: 6px 0 6px; padding-left: 20px; color: var(--ink); font-size: 14px; }
     .dg-flag.hil small { color: var(--text-3); }
     .dg-flag.ok { background: #f2fbf5; border: 1px solid #bfe6cd; color: #17673a; }
+    .dg-text { white-space: pre-wrap; background: #fff; border: 1px solid var(--line-2); border-left: 4px solid var(--accent);
+               border-radius: 8px; padding: 14px 16px; font-size: 16px; line-height: 1.6; color: var(--ink); max-height: 460px; overflow: auto; }
     .dg-h { font-size: 18px; margin: 26px 0 10px; }
     .dg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     .dg-table th { text-align: left; font-weight: 600; color: var(--text-3); border-bottom: 2px solid var(--line-2); padding: 7px 10px; }
@@ -705,6 +707,9 @@
             '</ul><small>In production this becomes a K9X HIL review task; not wired in this demo.</small></div>'
           : '<div class="dg-flag ok"><b>✓ Straight through</b> — every business rule passed (required fields, totals add up, dates).</div>';
       }
+      // what Granite Docling read: the result itself for a letter or a handwritten page; under the table for an invoice
+      var md = r.docling && r.docling.markdown, isInvoice = v && (v.invoice_number !== undefined || v.line_items !== undefined);
+      if (md && !isInvoice) h += '<h3 class="dg-h">Text Granite Docling read</h3><div class="dg-text">' + esc(md) + "</div>";
       if (v) {
         if (r.check && r.check.checked) h += '<p class="dg-score">Checked against the answer key: <b>' + r.check.right + " of " + r.check.total +
           "</b> fields right, <b>" + r.check.line_items.extracted + " of " + r.check.line_items.expected + "</b> line items.</p>";
@@ -712,10 +717,12 @@
           h += '<h3 class="dg-h">Extracted table</h3><table class="dg-table"><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>' +
             v.line_items.map(function (li) { return "<tr><td>" + esc(li.description) + '</td><td class="num">' + esc(li.quantity) + '</td><td class="num">' + esc(li.unit_price) + '</td><td class="num">' + esc(li.amount) + "</td></tr>"; }).join("") + "</tbody></table>";
         }
-        h += '<h3 class="dg-h">Fields</h3>' + fieldsTable(v, r.check);
+        var ft = fieldsTable(v, r.check);
+        if (isInvoice || /<td>[^—<][^<]*<\/td><\/tr>/.test(ft)) h += '<h3 class="dg-h">' + (isInvoice ? "Fields" : "Fields Granite Vision found") + "</h3>" + ft;
         h += '<div class="dg-jsonbar"><h3 class="dg-h">JSON</h3><a class="btn btn--primary" href="api/jobs/' + esc(j.id) + '/json">Download JSON</a></div>' +
           '<pre class="dg-json">' + esc(JSON.stringify(v, null, 2)) + "</pre>";
       }
+      if (md && isInvoice) h += '<details class="dg-read"><summary>Text Granite Docling read</summary><pre>' + esc(md) + "</pre></details>";
       if (r.docling && r.docling.markdown && !v) {
         var t = mdTables(r.docling.markdown);
         if (t) h += '<h3 class="dg-h">Tables Granite Docling found</h3>' + t;
