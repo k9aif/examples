@@ -12,17 +12,18 @@
                  margin-bottom: 6px; }
     .dg-kicker::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%;
                          background: #1f9d55; vertical-align: 1px; }
-    .dg-gov { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
-    .dg-shield { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--text-2);
-                 border: 1px solid #bfe6cd; border-radius: 999px; padding: 3px 12px; background: #f2fbf5; cursor: default; }
-    .dg-shield b { color: #1f9d55; } .dg-shield b.off { color: #b42318; }
-    .dg-shield small { color: var(--text-3); font-size: 12.5px; }
+    .dg-gov { margin-left: auto; align-self: center; display: flex; gap: 14px; padding-bottom: 6px; }
+    .dg-shield { font-size: 12.5px; color: var(--text-3); cursor: default; white-space: nowrap; }
+    .dg-shield b { color: #1f9d55; font-weight: 700; } .dg-shield b.off { color: #b42318; }
+    @media (max-width: 640px) { .dg-gov { display: none; } }
     .dg-versions { font-size: 13.5px; color: var(--text-3); margin: 0 0 14px; }
     .dg-versions b { color: var(--ink); font-weight: 600; }
-    .dg-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line-2); margin-bottom: 26px; }
-    .dg-tab { font: 600 15px var(--sans); color: var(--text-2); background: none; border: 0; border-bottom: 3px solid transparent;
-              padding: 10px 16px; cursor: pointer; }
-    .dg-tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+    .dg-tabs { display: flex; gap: 4px; margin-bottom: 26px; padding: 6px 8px 0; border-radius: 10px 10px 0 0;
+               background: var(--accent-bg); border-bottom: 2px solid var(--accent); }
+    .dg-tab { font: 600 15px var(--sans); color: var(--accent); background: none; border: 0; border-radius: 8px 8px 0 0;
+              padding: 10px 20px; cursor: pointer; }
+    .dg-tab:hover { background: rgba(255,255,255,.6); }
+    .dg-tab[aria-selected="true"] { color: #fff; background: var(--accent); }
     .dg-grid[hidden], .dg-arch[hidden] { display: none !important; }   /* `hidden` loses to display: grid otherwise */
     .dg-grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 40px; align-items: start; }
     .dg-side { position: sticky; top: 76px; }
@@ -95,12 +96,12 @@
 
 <section class="exb-section">
   <div class="wrap">
-    <div class="dg-gov" id="gov" aria-live="polite">
-      <span class="dg-shield">🛡️ Shield: <b>…</b></span><span class="dg-shield">🛡️ Guardian: <b>…</b></span>
-    </div>
     <div class="dg-tabs" role="tablist">
       <button class="dg-tab" role="tab" aria-selected="true" data-tab="try">Try it</button>
       <button class="dg-tab" role="tab" aria-selected="false" data-tab="arch">Architecture</button>
+      <div class="dg-gov" id="gov" aria-live="polite">
+        <span class="dg-shield">🛡️ Shield: <b>…</b></span><span class="dg-shield">🛡️ Guardian: <b>…</b></span>
+      </div>
     </div>
 
     <div id="tab-try" class="dg-grid">
