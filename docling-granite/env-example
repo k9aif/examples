@@ -15,8 +15,9 @@ GRANITE_VISION_URL=http://<mac-mini-ip>:11435/v1
 GRANITE_VISION_MODEL=granite-vision-5.0-4b
 
 # ── Granite Embedding: find the page (Mac mini; later) ──
-# GRANITE_EMBED_URL=http://<mac-mini-ip>:11436/v1
-# GRANITE_EMBED_MODEL=granite-embedding-748m-vision-r2
+# Find pages: Granite Embedding 748M Vision R2 on PowerAI (scripts repo, docling/ubuntu/embedding/). In the
+# container on PowerAI: http://host.containers.internal:11436
+GRANITE_EMBED_URL=http://<powerai-ip>:11436
 
 # ── k9x Shield + Granite Guardian: always on, no switch. Every document is screened before extraction;
 #    Guardian unreachable = the job stops (fails closed), never runs unscreened.

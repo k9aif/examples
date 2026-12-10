@@ -41,3 +41,19 @@ class IntakeOrchestrator(BaseOrchestrator):
                     "seconds": round(time.monotonic() - started, 1)}
         out = results.get(SQUAD_ID) or {}
         return {"status": "completed", "seconds": round(time.monotonic() - started, 1), **out}
+
+
+class PageSearchOrchestrator(BaseOrchestrator):
+    """Runs the page_search squad: one question against an indexed packet. Knows only its squad (K9-DEC-002)."""
+
+    layer = "PageSearchOrchestrator"
+
+    def execute_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        started = time.monotonic()
+        squad = self.squads.load_one(SQUADS_YAML, "page_search")
+        try:
+            results = self.execute_squads([squad], payload)
+        except PermissionError as exc:                            # a governance decision
+            return {"status": "blocked", "reason": str(exc), "seconds": round(time.monotonic() - started, 2)}
+        out = results.get("page_search") or {}
+        return {"status": "completed", "seconds": round(time.monotonic() - started, 2), **out}

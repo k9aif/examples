@@ -9,3 +9,9 @@ squads:
       # A second, independent reading, only where there is no answer key to check against (handwritten pages,
       # uploads). It reads the page image only (context_keys: []), not step 1's text.
       - {agent: VerifyAgent, result_key: verify, context_keys: [], when: {key: second_reading, eq: true}}
+
+  page_search:
+    description: Find the pages of a packet that answer a question (Granite Embedding), governed like every step
+    agents: [FindPagesAgent]
+    flow:
+      - {agent: FindPagesAgent, result_key: find}

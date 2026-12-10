@@ -36,6 +36,8 @@ inference:
 external_services:
   docling:
     endpoint: "${DOCLING_URL:-http://localhost:5002}/v1/convert/file"
+  granite_embedding:                              # Find pages: Granite Embedding 748M Vision R2 on PowerAI
+    endpoint: "${GRANITE_EMBED_URL:-http://localhost:11436}"
 retrieval:
   docling:
     pipeline: "${DOCLING_PIPELINE:-vlm}"

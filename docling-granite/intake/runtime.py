@@ -21,6 +21,9 @@ AGENTS_DIR = Path(__file__).resolve().parent / "agents"
 CONFIG_PATH = ROOT / "config" / "config.yaml"
 
 _ORCH = None
+_PAGE_ORCH = None
+PACKET = ROOT / "samples" / "packet"
+PACKET_COLLECTION = "fax-packet"
 
 
 def load_env() -> None:
@@ -48,6 +51,48 @@ def orchestrator():
         squads = SquadLoader.from_agents(AGENTS_DIR, config, squad_cls=IntakeSquad)
         _ORCH = IntakeOrchestrator(config=config, governance=governance_from_config(config), squads=squads)
     return _ORCH
+
+
+def page_orchestrator():
+    """The page_search squad's orchestrator, sharing the intake orchestrator's config, governance and squads."""
+    global _PAGE_ORCH
+    if _PAGE_ORCH is None:
+        from .orchestrator import PageSearchOrchestrator
+        base = orchestrator()
+        _PAGE_ORCH = PageSearchOrchestrator(config=base.config, governance=base.governance, squads=base.squads)
+    return _PAGE_ORCH
+
+
+def packet_truth() -> Dict[str, Any]:
+    return json.loads((PACKET / "truth.json").read_text())
+
+
+def ensure_packet_index(force: bool = False) -> Dict[str, Any]:
+    """Index the 40-page packet once in the embedding service (it keeps the page vectors in memory)."""
+    from .page_index import GraniteEmbeddingService
+    svc = GraniteEmbeddingService(orchestrator().config)
+    if not force:
+        try:
+            import requests
+            names = requests.get(f"{svc.base}/v1/collections", timeout=5).json().get("collections", [])
+            have = next((c for c in names if c["name"] == PACKET_COLLECTION), None)
+            if have and have["pages"] == len(packet_truth()["pages"]):
+                return {"pages": have["pages"], "ms": None, "already": True}
+        except Exception:
+            pass
+    images = [ROOT / "samples" / p["image"] for p in packet_truth()["pages"]]
+    return svc.index_pages(PACKET_COLLECTION, images)
+
+
+def search_pages(question: str, top_k: int = 5) -> Dict[str, Any]:
+    """One question through the governed page_search squad; re-indexes once if the service restarted."""
+    from .page_index import CollectionMissing
+    payload = {"question": question, "collection": PACKET_COLLECTION, "top_k": top_k}
+    try:
+        return page_orchestrator().execute_flow(payload)
+    except CollectionMissing:
+        ensure_packet_index(force=True)
+        return page_orchestrator().execute_flow(payload)
 
 
 def page_image(path: Path, out_dir: Path, max_pages: int = 3) -> Path:

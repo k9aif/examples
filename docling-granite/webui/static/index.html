@@ -105,6 +105,27 @@
     .dg-runlog table td small { color: var(--text-3); }
     .dg-runlog b.no { color: #b42318; } .dg-runlog b.yes { color: #1f9d55; }
     .dg-h { font-size: 18px; margin: 26px 0 10px; }
+    .fp-q { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+    .fp-q button { font: 500 14px var(--sans); border: 1px solid var(--line-2); background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+    .fp-q button:hover { border-color: var(--accent); color: var(--accent); }
+    .fp-q button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .fp-q button[disabled] { opacity: .5; cursor: default; }
+    .fp-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 16px; }
+    .fp-pg { position: relative; border: 2px solid var(--line-2); border-radius: 6px; background: #fff; padding: 3px;
+      transition: border-color .2s, opacity .2s; }
+    .fp-pg img { width: 100%; display: block; aspect-ratio: 200/260; object-fit: cover; }
+    .fp-pg span { position: absolute; top: 4px; left: 4px; font: 700 11px var(--sans); background: rgba(29,35,48,.75);
+      color: #fff; border-radius: 4px; padding: 1px 5px; }
+    .fp-pg b { position: absolute; bottom: 6px; right: 6px; font: 700 11px var(--sans); background: #2f55a4; color: #fff;
+      border-radius: 4px; padding: 1px 6px; }
+    .fp-strip.ranked .fp-pg { opacity: .35; }
+    .fp-strip.ranked .fp-pg.hit { opacity: 1; border-color: #1f9d55; box-shadow: 0 0 0 2px #1f9d5533; }
+    .fp-strip.ranked .fp-pg.miss { opacity: 1; border-color: #c27c0e; }
+    .fp-strip.ranked .fp-pg.want { opacity: 1; border-style: dashed; border-color: #b42318; }
+    .fp-res { margin-top: 18px; }
+    .fp-note { color: var(--text-3); font-size: 13.5px; }
+    .fp-res .btn { font-size: 13px; padding: 5px 11px; }
     .dg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     .dg-table th { text-align: left; font-weight: 600; color: var(--text-3); border-bottom: 2px solid var(--line-2); padding: 7px 10px; }
     .dg-table td { border-bottom: 1px solid var(--line-2); padding: 7px 10px; color: var(--ink); vertical-align: top; }
@@ -314,6 +335,7 @@
   <div class="wrap">
     <div class="dg-tabs" role="tablist">
       <button class="dg-tab" role="tab" aria-selected="true" data-tab="try">Try it</button>
+      <button class="dg-tab" role="tab" aria-selected="false" data-tab="find">Find pages</button>
       <button class="dg-tab" role="tab" aria-selected="false" data-tab="arch">Architecture</button>
       <button class="dg-tab" role="tab" aria-selected="false" data-tab="prod">Production (AWS)</button>
       <div class="dg-gov" id="gov" aria-live="polite">
@@ -351,6 +373,22 @@
         <p class="dg-empty">Pick a document and press <b>Run</b>. Try a poisoned invoice to see k9x Shield and Granite
           Guardian stop it before a model reads it.</p>
       </div>
+    </div>
+
+    <div id="tab-find" class="dg-arch" hidden>
+      <h2>Find pages with Granite Embedding</h2>
+      <p>A vendor faxed a 40-page packet: an agreement, letters, purchase orders, packing slips, and three invoices
+        somewhere in the middle. Reading every page with Granite Docling and Granite Vision would take minutes.
+        <b>Granite Embedding 748M Vision R2</b> looks at each page's image once (an index), then finds the pages that
+        answer a question in milliseconds, so only those pages are read. It runs on PowerAI's RTX 5090.</p>
+      <p class="fp-note" id="fp-index">Indexing the packet…</p>
+      <div class="fp-q" id="fp-q" role="group" aria-label="Questions"></div>
+      <div id="fp-res" class="fp-res"></div>
+      <div class="fp-strip" id="fp-strip" aria-label="The 40 pages"></div>
+      <p class="fp-note" style="margin-top:16px">Fictional packet, built for this demo. Each question goes through a
+        governed K9-AIF agent (FindPagesAgent): k9x Shield and Granite Guardian screen the question and the answer.
+        The questions describe what the page shows ("a purchase order form"); measured here, a bare "the invoices"
+        ranked letters that talk about invoices first.</p>
     </div>
 
     <div id="tab-arch" class="dg-arch" hidden>
@@ -634,11 +672,13 @@
   var samples = {}, polling = null, current = null, ABOUT = null;
 
   // tabs: each has an address (#architecture), so a link can open it directly
-  var HASH = { arch: "#architecture", prod: "#production" };
-  var fromHash = function () { return location.hash === "#architecture" ? "arch" : location.hash === "#production" ? "prod" : "try"; };
+  var HASH = { find: "#find-pages", arch: "#architecture", prod: "#production" };
+  var fromHash = function () { for (var k in HASH) if (location.hash === HASH[k]) return k; return "try"; };
   function showTab(name) {
     [].forEach.call(document.querySelectorAll(".dg-tab"), function (x) { x.setAttribute("aria-selected", x.dataset.tab === name); });
     $("tab-try").hidden = name !== "try"; $("tab-arch").hidden = name !== "arch"; $("tab-prod").hidden = name !== "prod";
+    $("tab-find").hidden = name !== "find";
+    if (name === "find") loadPacket();
   }
   [].forEach.call(document.querySelectorAll(".dg-tab"), function (b) {
     b.addEventListener("click", function () {
@@ -703,6 +743,77 @@
     }, 1500);
   }
 
+
+  // Find pages: the built-in packet, ready-made questions, the ranked pages checked against the packet's page types
+  var PACKET = null, fpTimer = null;
+  function loadPacket() {
+    fetch("api/packet").then(function (r) { return r.json(); }).then(function (d) {
+      PACKET = d;
+      var ix = d.index || {};
+      $("fp-index").innerHTML = ix.ready
+        ? "Packet indexed: <b>" + ix.pages + " pages</b>" + (ix.ms ? " in " + (ix.ms / 1000).toFixed(1) + " s" : "") + ", once. Pick a question."
+        : "Indexing the 40 pages on PowerAI… " + (ix.error ? '<span style="color:#b42318">(waiting for the embedding service)</span>' : "");
+      if (!$("fp-q").children.length) {
+        $("fp-q").innerHTML = d.questions.map(function (q) {
+          return '<button type="button" data-q="' + esc(q.id) + '" aria-pressed="false">' + esc(q.text) + "</button>"; }).join("");
+        [].forEach.call($("fp-q").children, function (b) { b.addEventListener("click", function () { ask(b); }); });
+        $("fp-strip").innerHTML = d.pages.map(function (p) {
+          return '<a class="fp-pg" id="fp-p' + p.page + '" href="' + esc(p.image) + '" target="_blank" rel="noopener" title="Page ' + p.page +
+            '"><img loading="lazy" src="' + esc(p.thumb) + '" alt="Page ' + p.page + '"><span>' + p.page + "</span></a>"; }).join("");
+      }
+      [].forEach.call($("fp-q").children, function (b) { b.disabled = !ix.ready; });
+      clearTimeout(fpTimer);
+      if (!ix.ready) fpTimer = setTimeout(loadPacket, 4000);
+    });
+  }
+  function ask(btn) {
+    [].forEach.call($("fp-q").children, function (b) { b.setAttribute("aria-pressed", b === btn); b.disabled = true; });
+    $("fp-res").innerHTML = '<p class="fp-note">Searching… (k9x Shield and Granite Guardian screen the question first)</p>';
+    var fd = new FormData(); fd.append("question_id", btn.dataset.q);
+    fetch("api/packet/search", { method: "POST", body: fd }).then(function (r) { return r.json(); }).then(function (d) {
+      [].forEach.call($("fp-q").children, function (b) { b.disabled = false; });
+      var strip = $("fp-strip");
+      [].forEach.call(strip.children, function (el) { el.className = "fp-pg"; var b = el.querySelector("b"); if (b) b.remove(); });
+      if (d.status !== "completed") {
+        strip.classList.remove("ranked");
+        $("fp-res").innerHTML = '<div class="dg-block"><b>' + (d.status === "blocked" ? "Stopped by governance." : "Not answered.") + "</b> " + esc(d.reason || d.detail || "") + "</div>";
+        return;
+      }
+      strip.classList.add("ranked");
+      var k = d.answer_pages.length;
+      d.results.forEach(function (r, i) {
+        var el = $("fp-p" + r.page); if (!el) return;
+        if (i < k) { el.classList.add(r.answer ? "hit" : "miss"); el.insertAdjacentHTML("beforeend", "<b>#" + (i + 1) + "</b>"); }
+      });
+      d.answer_pages.forEach(function (p) { var el = $("fp-p" + p); if (el && !el.classList.contains("hit")) el.classList.add("want"); });
+      var ok = d.eval.found === d.eval.of;
+      var rows = d.results.map(function (r, i) {
+        return "<tr><td>#" + (i + 1) + "</td><td>Page " + r.page + "</td><td>" + esc(r.title) + '</td><td class="num">' + r.score.toFixed(2) +
+          "</td><td>" + (r.answer ? '<b style="color:#1f9d55">✓ right page</b>' : (i < k ? '<b style="color:#c27c0e">not an answer</b>' : "")) +
+          '</td><td><button type="button" class="btn" data-x="' + esc(r.extract) + '">Extract this page</button></td></tr>'; }).join("");
+      $("fp-res").innerHTML =
+        '<p><b>Eval</b> against the packet\'s ground truth: <b style="color:' + (ok ? "#1f9d55" : "#c27c0e") + '">' + d.eval.found + " of " + d.eval.of +
+        "</b> answer page" + (d.eval.of > 1 ? "s" : "") + " in the top " + k + ". Search: <b>" + d.search_ms + " ms</b> on PowerAI · with governance: " + d.seconds + " s.</p>" +
+        '<table class="dg-table"><thead><tr><th>Rank</th><th>Page</th><th>What it is (ground truth)</th><th class="num">Score</th><th></th><th></th></tr></thead><tbody>' + rows + "</tbody></table>";
+      [].forEach.call($("fp-res").querySelectorAll("button[data-x]"), function (b) {
+        b.addEventListener("click", function () { extractPage(b.dataset.x); }); });
+    }).catch(function () {
+      [].forEach.call($("fp-q").children, function (b) { b.disabled = false; });
+      $("fp-res").innerHTML = '<p class="fp-note">The page couldn\'t reach the server.</p>';
+    });
+  }
+  function extractPage(id) {
+    showTab("try"); history.replaceState(null, "", location.pathname + location.search);
+    var fd = new FormData(); fd.append("sample_id", id);
+    $("run").disabled = true;
+    fetch("api/jobs", { method: "POST", body: fd }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (x) {
+      if (!x.ok) { showRefused(x.d.refused || x.d.detail || "Not accepted."); $("run").disabled = false; return; }
+      current = x.d; render(x.d); poll(x.d.id);
+      $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
   function showRefused(msg) {
     $("result").innerHTML = '<div class="dg-status"><span class="dg-pill error">Not accepted</span></div><p>' + esc(msg) + "</p>";
   }

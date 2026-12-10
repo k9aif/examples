@@ -1,0 +1,5 @@
+# Find pages: Granite Embedding 748M Vision R2 ranks the pages of an indexed packet for a question. Governed like
+# every agent: k9x Shield and Granite Guardian screen the question going in and the ranking coming out.
+class: FindPagesAgent
+module: intake.squad_agents
+name: FindPagesAgent

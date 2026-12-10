@@ -29,7 +29,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from intake.jobs import JobQueue, QueueRefused          # noqa: E402
-from intake.runtime import load_env, orchestrator, page_image, run_document   # noqa: E402
+from intake.runtime import (load_env, orchestrator, page_image, run_document, ensure_packet_index,  # noqa: E402
+                            packet_truth, search_pages)
 from intake.explain import explain                     # noqa: E402
 from intake.grading import grade                       # noqa: E402
 from intake.review import review                       # noqa: E402
@@ -74,7 +75,16 @@ def job_dir() -> Path:
 
 
 def samples() -> Dict[str, Dict[str, Any]]:
-    return {s["id"]: s for s in json.loads((SAMPLES / "index.json").read_text())}
+    """The dropdown's samples, plus every page of the Find pages packet (PKT-p01..p40: not in the dropdown, run by
+    "Extract this page"). A packet invoice has its invoice's ground truth; other pages have none."""
+    out = {s["id"]: s for s in json.loads((SAMPLES / "index.json").read_text())}
+    for p in packet_truth()["pages"]:
+        kind = "invoice" if p["type"] == "invoice" else "form"
+        out[f"PKT-p{p['page']:02d}"] = {
+            "id": f"PKT-p{p['page']:02d}", "set": "handwritten" if p["type"] == "handwritten_note" else "packet",
+            "title": f"Fax packet, page {p['page']}", "document_type": kind, "pdf": None, "image": p["image"],
+            "truth": f"invoices/{p['invoice']}.truth.json" if p.get("invoice") else None}
+    return out
 
 
 def run_job(spec: Dict[str, Any]) -> Dict[str, Any]:
@@ -123,6 +133,8 @@ QUEUE = JobQueue(run_job, cleanup)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     orchestrator()                                   # fail at start-up, not on the first visitor's job
+    import threading
+    threading.Thread(target=_index_packet, daemon=True).start()   # Find pages: index the packet once, in the background
     QUEUE.start()
     yield
     await QUEUE.stop()
@@ -221,6 +233,55 @@ def sample_file(name: str):
     if SAMPLES.resolve() not in f.parents or not f.is_file() or f.suffix.lower() not in (".pdf", ".png", ".jpg"):
         raise HTTPException(404)
     return FileResponse(f, headers={"Cache-Control": "public, max-age=3600"})
+
+
+# Find pages: Granite Embedding over one built-in 40-page packet (no uploads). Indexed once at start; each question
+# runs the governed page_search squad, and the answer is checked against the packet's page types (ground truth).
+_PACKET: Dict[str, Any] = {"ready": False, "pages": 0, "ms": None, "error": None}
+
+
+def _index_packet() -> None:
+    import time
+    for attempt in range(30):                        # the embedding service may still be starting
+        try:
+            r = ensure_packet_index(force=True)
+            _PACKET.update(ready=True, pages=r["pages"], ms=r.get("ms"), error=None)
+            return
+        except Exception as exc:
+            _PACKET.update(ready=False, error=f"{type(exc).__name__}: {exc}"[:200])
+            time.sleep(min(60, 5 * (attempt + 1)))
+
+
+@api.get("/api/packet")
+def packet():
+    t = packet_truth()
+    return {"title": t["title"], "index": _PACKET,
+            "pages": [{"page": p["page"], "thumb": f"samples/{p['thumb']}", "image": f"samples/{p['image']}"} for p in t["pages"]],
+            "questions": [{"id": q["id"], "text": q["text"]} for q in t["questions"]]}
+
+
+@api.post("/api/packet/search")
+def packet_search(question_id: str = Form(...)):
+    t = packet_truth()
+    q = next((x for x in t["questions"] if x["id"] == question_id), None)
+    if not q:
+        raise HTTPException(400, "Pick one of the questions.")
+    if not _PACKET["ready"]:
+        raise HTTPException(503, "The packet is still being indexed; try again in a moment.")
+    want = [p["page"] for p in t["pages"] if p["type"] in q["types"]]
+    out = search_pages(q["text"], top_k=max(5, len(want)))
+    if out["status"] != "completed":
+        return {"question": q["text"], "status": out["status"], "reason": out.get("reason"), "seconds": out.get("seconds")}
+    found = out["find"]
+    pages = {p["page"]: p for p in t["pages"]}
+    results = [{"page": r["page"], "score": r["score"], "title": pages[r["page"]]["title"],
+                "type": pages[r["page"]]["type"], "answer": r["page"] in want,
+                "extract": f"PKT-p{r['page']:02d}"} for r in found["results"]]
+    top = {r["page"] for r in results[:len(want)]}
+    return {"question": q["text"], "status": "completed", "seconds": out["seconds"], "search_ms": found["ms"],
+            "results": results, "answer_pages": want,
+            "eval": {"found": len(top & set(want)), "of": len(want)},
+            "index": {"pages": _PACKET["pages"], "ms": _PACKET["ms"]}}
 
 
 @api.get("/api/queue")

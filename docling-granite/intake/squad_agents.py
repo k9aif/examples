@@ -71,3 +71,17 @@ class VerifyAgent(BaseAgent):
             prompt=TRANSCRIBE, images=[data_url], task_type="extraction", temperature=0, max_tokens=2500,
             metadata={"agent": "VerifyAgent"}))
         return {"output": resp.output, "latency_ms": resp.latency_ms}
+
+
+class FindPagesAgent(BaseAgent):
+    """Ranks the pages of an indexed packet for a question (Granite Embedding 748M Vision R2, through the app's
+    GraniteEmbeddingService on K9-AIF's BaseEmbeddingService contract). Only the question is embedded here; the
+    pages were indexed once (intake/runtime.py: ensure_packet_index)."""
+
+    layer = "FindPagesAgent"
+
+    def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        from .page_index import GraniteEmbeddingService
+        found = GraniteEmbeddingService(self.config).search(payload["collection"], payload["question"],
+                                                            int(payload.get("top_k") or 5))
+        return {"results": found["results"], "pages": found["pages"], "ms": found["ms"]}
