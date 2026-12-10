@@ -209,6 +209,21 @@
       <div class="fp-q" id="fp-q" role="group" aria-label="Questions"></div>
       <div id="fp-res" class="fp-res"></div>
       <div class="fp-strip" id="fp-strip" aria-label="The 40 pages"></div>
+      <h3 class="dg-h">How is it so fast?</h3>
+      <p>The slow part happens once, before anyone asks. Each question after that is arithmetic.</p>
+      <table class="dg-table">
+        <thead><tr><th>Step</th><th>When</th><th>What happens</th><th class="num">Time</th></tr></thead>
+        <tbody>
+          <tr><td>Index the packet</td><td>once, at start</td><td>Granite Embedding (748M parameters) looks at each page image and turns it into about 600 small vectors of 128 numbers, one per patch of the page; kept in memory, about 6 MB for 40 pages</td><td class="num">1.3 s</td></tr>
+          <tr><td>Embed the question</td><td>every question</td><td>a few words become about 10 vectors</td><td class="num">a few ms</td></tr>
+          <tr><td>Score every page</td><td>every question</td><td>for each question word, its best-matching patch on the page; the page's score is the sum (MaxSim, late interaction): about 30 million multiply-adds for 40 pages</td><td class="num">under 1 ms</td></tr>
+          <tr><td>Sort</td><td>every question</td><td>the 40 scores, best first</td><td class="num">microseconds</td></tr>
+          <tr><td>Governance</td><td>every question</td><td>k9x Shield and Granite Guardian screen the question and the answer; a repeated question reuses Guardian's cached SAFE verdict</td><td class="num">about 2 s, or ms when cached</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px">Like the index at the back of a book: building it takes time, looking something up does not. For
+        thousands or millions of pages the vectors would live in a vector database (K9-AIF's BaseVectorDB: Milvus,
+        Qdrant, PgVector, ChromaDB), which compares a question only against the most promising pages.</p>
       <p class="fp-note" style="margin-top:16px">Fictional packet, built for this demo. Each question goes through a
         governed K9-AIF agent (FindPagesAgent): k9x Shield and Granite Guardian screen the question and the answer.
         The questions describe what the page shows ("a purchase order form"); measured here, a bare "the invoices"
