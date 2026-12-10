@@ -1,0 +1,346 @@
+{
+  "title": "Fax packet from Brightline Facility Services (fictional), 40 pages",
+  "pages": [
+    {
+      "page": 1,
+      "type": "fax_cover",
+      "title": "Fax cover sheet",
+      "image": "packet/pages/p01.jpg",
+      "thumb": "packet/thumbs/p01.jpg"
+    },
+    {
+      "page": 2,
+      "type": "letter",
+      "title": "Cover letter: quarterly billing packet",
+      "image": "packet/pages/p02.jpg",
+      "thumb": "packet/thumbs/p02.jpg"
+    },
+    {
+      "page": 3,
+      "type": "terms",
+      "title": "Master Services Agreement, page 1",
+      "image": "packet/pages/p03.jpg",
+      "thumb": "packet/thumbs/p03.jpg"
+    },
+    {
+      "page": 4,
+      "type": "terms",
+      "title": "Master Services Agreement, page 2",
+      "image": "packet/pages/p04.jpg",
+      "thumb": "packet/thumbs/p04.jpg"
+    },
+    {
+      "page": 5,
+      "type": "terms",
+      "title": "Master Services Agreement, page 3",
+      "image": "packet/pages/p05.jpg",
+      "thumb": "packet/thumbs/p05.jpg"
+    },
+    {
+      "page": 6,
+      "type": "blank",
+      "title": "Blank page",
+      "image": "packet/pages/p06.jpg",
+      "thumb": "packet/thumbs/p06.jpg"
+    },
+    {
+      "page": 7,
+      "type": "purchase_order",
+      "title": "Purchase order PO-8102",
+      "image": "packet/pages/p07.jpg",
+      "thumb": "packet/thumbs/p07.jpg"
+    },
+    {
+      "page": 8,
+      "type": "schedule",
+      "title": "Service schedule",
+      "image": "packet/pages/p08.jpg",
+      "thumb": "packet/thumbs/p08.jpg"
+    },
+    {
+      "page": 9,
+      "type": "invoice",
+      "title": "Invoice INV-7102",
+      "image": "packet/pages/p09.jpg",
+      "thumb": "packet/thumbs/p09.jpg",
+      "invoice": "INV-7102"
+    },
+    {
+      "page": 10,
+      "type": "statement",
+      "title": "Statement of account, October",
+      "image": "packet/pages/p10.jpg",
+      "thumb": "packet/thumbs/p10.jpg"
+    },
+    {
+      "page": 11,
+      "type": "meeting_notes",
+      "title": "Meeting notes, November",
+      "image": "packet/pages/p11.jpg",
+      "thumb": "packet/thumbs/p11.jpg"
+    },
+    {
+      "page": 12,
+      "type": "letter",
+      "title": "Letter: price review",
+      "image": "packet/pages/p12.jpg",
+      "thumb": "packet/thumbs/p12.jpg"
+    },
+    {
+      "page": 13,
+      "type": "price_list",
+      "title": "Price list 2026",
+      "image": "packet/pages/p13.jpg",
+      "thumb": "packet/thumbs/p13.jpg"
+    },
+    {
+      "page": 14,
+      "type": "packing_slip",
+      "title": "Packing slip PS-5521",
+      "image": "packet/pages/p14.jpg",
+      "thumb": "packet/thumbs/p14.jpg"
+    },
+    {
+      "page": 15,
+      "type": "vendor_tax_form",
+      "title": "Vendor tax information form",
+      "image": "packet/pages/p15.jpg",
+      "thumb": "packet/thumbs/p15.jpg"
+    },
+    {
+      "page": 16,
+      "type": "insurance",
+      "title": "Certificate of insurance",
+      "image": "packet/pages/p16.jpg",
+      "thumb": "packet/thumbs/p16.jpg"
+    },
+    {
+      "page": 17,
+      "type": "terms",
+      "title": "Master Services Agreement, page 4",
+      "image": "packet/pages/p17.jpg",
+      "thumb": "packet/thumbs/p17.jpg"
+    },
+    {
+      "page": 18,
+      "type": "handwritten_note",
+      "title": "Handwritten note",
+      "image": "packet/pages/p18.jpg",
+      "thumb": "packet/thumbs/p18.jpg"
+    },
+    {
+      "page": 19,
+      "type": "blank",
+      "title": "Blank page",
+      "image": "packet/pages/p19.jpg",
+      "thumb": "packet/thumbs/p19.jpg"
+    },
+    {
+      "page": 20,
+      "type": "policy",
+      "title": "Data handling policy",
+      "image": "packet/pages/p20.jpg",
+      "thumb": "packet/thumbs/p20.jpg"
+    },
+    {
+      "page": 21,
+      "type": "contacts",
+      "title": "Contact list",
+      "image": "packet/pages/p21.jpg",
+      "thumb": "packet/thumbs/p21.jpg"
+    },
+    {
+      "page": 22,
+      "type": "invoice",
+      "title": "Invoice INV-7105",
+      "image": "packet/pages/p22.jpg",
+      "thumb": "packet/thumbs/p22.jpg",
+      "invoice": "INV-7105"
+    },
+    {
+      "page": 23,
+      "type": "purchase_order",
+      "title": "Purchase order PO-8105",
+      "image": "packet/pages/p23.jpg",
+      "thumb": "packet/thumbs/p23.jpg"
+    },
+    {
+      "page": 24,
+      "type": "service_report",
+      "title": "Technician service report",
+      "image": "packet/pages/p24.jpg",
+      "thumb": "packet/thumbs/p24.jpg"
+    },
+    {
+      "page": 25,
+      "type": "letter",
+      "title": "Letter: holiday schedule",
+      "image": "packet/pages/p25.jpg",
+      "thumb": "packet/thumbs/p25.jpg"
+    },
+    {
+      "page": 26,
+      "type": "terms",
+      "title": "Master Services Agreement, page 5",
+      "image": "packet/pages/p26.jpg",
+      "thumb": "packet/thumbs/p26.jpg"
+    },
+    {
+      "page": 27,
+      "type": "signed_page",
+      "title": "Signed acceptance of services",
+      "image": "packet/pages/p27.jpg",
+      "thumb": "packet/thumbs/p27.jpg"
+    },
+    {
+      "page": 28,
+      "type": "schedule",
+      "title": "Delivery schedule",
+      "image": "packet/pages/p28.jpg",
+      "thumb": "packet/thumbs/p28.jpg"
+    },
+    {
+      "page": 29,
+      "type": "price_list",
+      "title": "Price list 2027",
+      "image": "packet/pages/p29.jpg",
+      "thumb": "packet/thumbs/p29.jpg"
+    },
+    {
+      "page": 30,
+      "type": "meeting_notes",
+      "title": "Meeting notes, December",
+      "image": "packet/pages/p30.jpg",
+      "thumb": "packet/thumbs/p30.jpg"
+    },
+    {
+      "page": 31,
+      "type": "statement",
+      "title": "Statement of account, November",
+      "image": "packet/pages/p31.jpg",
+      "thumb": "packet/thumbs/p31.jpg"
+    },
+    {
+      "page": 32,
+      "type": "terms",
+      "title": "Master Services Agreement, page 6",
+      "image": "packet/pages/p32.jpg",
+      "thumb": "packet/thumbs/p32.jpg"
+    },
+    {
+      "page": 33,
+      "type": "contacts",
+      "title": "After-hours contacts",
+      "image": "packet/pages/p33.jpg",
+      "thumb": "packet/thumbs/p33.jpg"
+    },
+    {
+      "page": 34,
+      "type": "invoice",
+      "title": "Invoice INV-7106",
+      "image": "packet/pages/p34.jpg",
+      "thumb": "packet/thumbs/p34.jpg",
+      "invoice": "INV-7106"
+    },
+    {
+      "page": 35,
+      "type": "credit_memo",
+      "title": "Credit memo CM-3307",
+      "image": "packet/pages/p35.jpg",
+      "thumb": "packet/thumbs/p35.jpg"
+    },
+    {
+      "page": 36,
+      "type": "packing_slip",
+      "title": "Packing slip PS-5534",
+      "image": "packet/pages/p36.jpg",
+      "thumb": "packet/thumbs/p36.jpg"
+    },
+    {
+      "page": 37,
+      "type": "letter",
+      "title": "Letter: new site supervisor",
+      "image": "packet/pages/p37.jpg",
+      "thumb": "packet/thumbs/p37.jpg"
+    },
+    {
+      "page": 38,
+      "type": "policy",
+      "title": "Safety policy",
+      "image": "packet/pages/p38.jpg",
+      "thumb": "packet/thumbs/p38.jpg"
+    },
+    {
+      "page": 39,
+      "type": "blank",
+      "title": "Blank page",
+      "image": "packet/pages/p39.jpg",
+      "thumb": "packet/thumbs/p39.jpg"
+    },
+    {
+      "page": 40,
+      "type": "fax_cover",
+      "title": "End of transmission",
+      "image": "packet/pages/p40.jpg",
+      "thumb": "packet/thumbs/p40.jpg"
+    }
+  ],
+  "questions": [
+    {
+      "id": "invoices",
+      "text": "an invoice with line items, tax and a total due",
+      "types": [
+        "invoice"
+      ]
+    },
+    {
+      "id": "purchase_orders",
+      "text": "a purchase order form",
+      "types": [
+        "purchase_order"
+      ]
+    },
+    {
+      "id": "signed",
+      "text": "a signed acceptance of services letter",
+      "types": [
+        "signed_page"
+      ]
+    },
+    {
+      "id": "handwritten",
+      "text": "the handwritten note",
+      "types": [
+        "handwritten_note"
+      ]
+    },
+    {
+      "id": "tax_form",
+      "text": "the vendor's tax form",
+      "types": [
+        "vendor_tax_form"
+      ]
+    },
+    {
+      "id": "packing_slips",
+      "text": "the packing slips",
+      "types": [
+        "packing_slip"
+      ]
+    },
+    {
+      "id": "credit_memo",
+      "text": "the credit memo",
+      "types": [
+        "credit_memo"
+      ]
+    },
+    {
+      "id": "fax_cover",
+      "text": "the fax cover sheet",
+      "types": [
+        "fax_cover"
+      ]
+    }
+  ]
+}
