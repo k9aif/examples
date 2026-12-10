@@ -44,7 +44,8 @@ def orchestrator():
         from .orchestrator import IntakeOrchestrator
         (ROOT / "runtime").mkdir(exist_ok=True)
         config = load_yaml(CONFIG_PATH)
-        squads = SquadLoader.from_agents(AGENTS_DIR, config)
+        from .squad import IntakeSquad
+        squads = SquadLoader.from_agents(AGENTS_DIR, config, squad_cls=IntakeSquad)
         _ORCH = IntakeOrchestrator(config=config, governance=governance_from_config(config), squads=squads)
     return _ORCH
 

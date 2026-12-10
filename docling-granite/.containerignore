@@ -3,3 +3,6 @@
 runtime
 input-docs
 __pycache__
+
+# Not for the public repo: third-party handwriting samples (licences don't allow republishing); local testing only
+samples/handwritten/

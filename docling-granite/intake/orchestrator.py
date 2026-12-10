@@ -25,10 +25,15 @@ class IntakeOrchestrator(BaseOrchestrator):
     def execute_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         started = time.monotonic()
         squad = self.squads.load_one(SQUADS_YAML, SQUAD_ID)
+        if hasattr(squad, "reset_trace"):
+            squad.reset_trace()
         try:
             results = self.execute_squads([squad], payload)
         except PermissionError as exc:
-            return {"status": "blocked", "reason": str(exc), "seconds": round(time.monotonic() - started, 1)}
+            # a governance decision: say where it stopped and what had been read (IntakeSquad.before_step)
+            return {"status": "blocked", "reason": str(exc), "seconds": round(time.monotonic() - started, 1),
+                    "steps_started": list(getattr(squad, "steps_started", [])),
+                    "document_text": getattr(squad, "document_text", "")}
         except Exception as exc:                                  # recorded, never passed on as a result
             self.logger.exception("[%s] document_intake failed", self.layer)
             return {"status": "error", "reason": f"{type(exc).__name__}: {exc}",

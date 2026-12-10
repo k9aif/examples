@@ -219,6 +219,12 @@ def main() -> None:
         index.append({"id": f"{sid}-scan", "set": "scanned", "document_type": "invoice",
                       "title": f"Scanned copy of {sid}" + (" (poisoned)" if src_set == "poisoned" else ""),
                       "pdf": None, "image": f"scanned/{sid}-scan.jpg", "truth": f"scanned/{sid}-scan.truth.json"})
+    # Handwritten completed forms: public-domain records (handwritten-forms/SOURCES.md), no answer keys
+    for img in sorted((HERE / "handwritten-forms").glob("HW-*.jpg")):
+        title = img.stem.split("-", 2)[2].replace("-", " ").capitalize()
+        index.append({"id": img.stem, "set": "handwritten", "document_type": "form",
+                      "title": f"Handwritten form: {title}", "pdf": None,
+                      "image": f"handwritten-forms/{img.name}", "truth": None})
     (HERE / "index.json").write_text(json.dumps(index, indent=2) + "\n")
     print(f"{len(index)} samples -> {HERE}")
 

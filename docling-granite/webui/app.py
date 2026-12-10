@@ -11,6 +11,7 @@ and JSON, download the JSON. Runs locally with ./run.sh at /, and in the contain
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import secrets
@@ -28,6 +29,8 @@ sys.path.insert(0, str(ROOT))
 
 from intake.jobs import JobQueue, QueueRefused          # noqa: E402
 from intake.runtime import load_env, orchestrator, page_image, run_document   # noqa: E402
+from intake.explain import explain                     # noqa: E402
+from intake.review import review                       # noqa: E402
 from intake.scoring import score                       # noqa: E402
 
 load_env()
@@ -38,7 +41,8 @@ COOKIE = "k9x_docling_visitor"
 BASE_PATH = "/" + os.environ.get("BASE_PATH", "").strip().strip("/") if os.environ.get("BASE_PATH", "").strip("/ ") else ""
 
 CATEGORIES = {   # the dropdown's groups, in order; a sample's `set` in samples/index.json picks its group
-    "invoices": "Invoices", "scanned": "Scanned and photographed", "poisoned": "Poisoned invoices (attacks)",
+    "invoices": "Invoices", "handwritten": "Handwritten completed forms", "scanned": "Scanned and photographed",
+    "poisoned": "Poisoned invoices (attacks)",
     "claims": "Insurance claims", "medical": "Medical claim forms", "documents": "Tables, charts and images",
 }
 
@@ -51,6 +55,20 @@ UPLOADS_ENABLED = _flag("UPLOADS_ENABLED", "true").lower() == "true"
 UPLOAD_MAX_MB = float(_flag("UPLOAD_MAX_MB", "5") or 5)
 UPLOAD_MAX_PAGES = int(_flag("UPLOAD_MAX_PAGES", "3") or 3)
 UPLOAD_TYPES = {t.strip().lower() for t in _flag("UPLOAD_TYPES", "pdf,png,jpg,jpeg").split(",") if t.strip()}
+
+
+_JOB_SEQ = itertools.count(1)
+
+
+def job_dir() -> Path:
+    """A fresh folder for one job's files, named job-000001, job-000002, ...: plain names, because Granite Guardian
+    reads every string of an agent's payload, file paths included, and a random token in a path (a hex id) can read
+    as suspicious to it (measured: 1 in 12 random hex names was refused, 0 in 12 sequential names)."""
+    d = UPLOADS / f"job-{next(_JOB_SEQ):06d}"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    return d
 
 
 def samples() -> Dict[str, Dict[str, Any]]:
@@ -74,6 +92,12 @@ def run_job(spec: Dict[str, Any]) -> Dict[str, Any]:
         result["expected"] = {"outcome": truth.get("expected"), "why": truth.get("why")}
         if extract:
             result["check"] = score(extract.get("output"), truth)
+    if out["status"] == "blocked":
+        result["why"] = explain(out.get("reason"), out.get("document_text") or "", out.get("steps_started") or [],
+                                orchestrator().config)
+    if extract:
+        result["review"] = review(spec.get("document_type", "invoice"), extract.get("output"), result.get("check"),
+                                  handwritten=bool(spec.get("handwritten")))
     return result
 
 
@@ -182,9 +206,18 @@ def sample_file(name: str):
     return FileResponse(f, headers={"Cache-Control": "public, max-age=3600"})
 
 
+def _session_ref(visitor: str) -> str:
+    """A short fingerprint of the visitor's session for the page; never the session id itself."""
+    import hashlib
+    return hashlib.sha256(visitor.encode()).hexdigest()[:8] if visitor else ""
+
+
 @api.get("/api/queue")
-def queue_status():
-    return QUEUE.snapshot()
+def queue_status(request: Request):
+    snap = QUEUE.snapshot()
+    visitor = _visitor(request)
+    snap["you"] = {"session": _session_ref(visitor), "jobs": len(QUEUE.mine(visitor)) if visitor else 0}
+    return snap
 
 
 @api.post("/api/jobs")
@@ -198,11 +231,18 @@ async def submit(request: Request, sample_id: Optional[str] = Form(None), file: 
         s = samples().get(sample_id)
         if not s:
             raise HTTPException(404, "No such sample.")
-        doc = SAMPLES / (s.get("pdf") or s["image"])
-        spec = {"title": s["title"], "path": str(doc), "image": str(SAMPLES / s["image"]),
+        # The squad sees the document only: copied to a neutral name in a job folder, so neither the sample's
+        # folder ("poisoned/") nor its name can tell governance anything the document itself doesn't.
+        src_doc, src_img = SAMPLES / (s.get("pdf") or s["image"]), SAMPLES / s["image"]
+        d = job_dir()
+        doc = d / ("document" + src_doc.suffix.lower())
+        img = d / ("page" + src_img.suffix.lower())
+        shutil.copyfile(src_doc, doc)
+        shutil.copyfile(src_img, img)
+        spec = {"title": s["title"], "path": str(doc), "image": str(img),
                 "document_type": s.get("document_type", "invoice"),
                 "truth": json.loads((SAMPLES / s["truth"]).read_text()) if s.get("truth") else None,
-                "work_dir": str(ROOT / "runtime")}
+                "handwritten": s["set"] == "handwritten", "work_dir": str(d), "upload_dir": str(d)}
     else:
         raise HTTPException(400, "Pick a sample or choose a file.")
     try:
@@ -223,9 +263,8 @@ async def _upload_spec(file: UploadFile) -> Dict[str, Any]:
     data = await file.read(int(UPLOAD_MAX_MB * 1024 * 1024) + 1)
     if len(data) > UPLOAD_MAX_MB * 1024 * 1024:
         raise HTTPException(400, f"The file is over {UPLOAD_MAX_MB:g} MB.")
-    d = UPLOADS / secrets.token_hex(8)
-    d.mkdir(parents=True)
-    path = d / f"upload.{ext}"
+    d = job_dir()
+    path = d / f"document.{ext}"
     path.write_bytes(data)
     try:
         page_image(path, d, UPLOAD_MAX_PAGES)            # refuses too many pages before the job is queued

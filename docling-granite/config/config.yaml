@@ -9,11 +9,9 @@ inference:
   router:
     type: k9_model_router
     default_model: granite_vision
-    persistence:
-      enabled: true
-      provider: sqlite
-      sqlite:
-        db_path: "./runtime/router.db"
+    persistence:                 # nothing about a visitor's documents is written to disk: routing state in memory only
+      enabled: false
+      provider: memory
     learning:
       enabled: false
   retry:
@@ -42,7 +40,7 @@ retrieval:
   docling:
     pipeline: "${DOCLING_PIPELINE:-vlm}"
     options:
-      vlm_pipeline_preset: "${DOCLING_VLM_PRESET:-granite_docling_v2_500m}"
+      vlm_pipeline_preset: "${DOCLING_VLM_PRESET:-granite_docling_v2_2b}"
 
 # ── k9x Shield: always on, every agent (governance by construction) ──
 # The document's text reaches ExtractAgent as part of its payload, so ingress screens it before Granite Vision

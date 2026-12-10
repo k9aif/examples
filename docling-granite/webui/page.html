@@ -44,6 +44,10 @@
     .dg-queue b { color: var(--ink); }
     .dg-queue .bar { height: 6px; margin-top: 8px; border-radius: 3px; background: #fff; overflow: hidden; }
     .dg-queue .bar i { display: block; height: 100%; background: var(--accent); }
+    .dg-session { margin-top: 10px; padding-top: 8px; border-top: 1px solid #fff; font-size: 13px; }
+    .dg-session b { font-family: var(--mono, monospace); color: var(--accent); }
+    .dg-privacy { margin-top: 12px; font-size: 12.5px; color: var(--text-3); line-height: 1.5; }
+    .dg-privacy b { color: var(--ink); }
     .dg-empty { color: var(--text-3); font-size: 16px; padding: 40px 0; }
     .dg-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .dg-status h2 { margin: 0; font-size: 24px; }
@@ -61,6 +65,20 @@
     .dg-steps .skip { color: var(--text-3); } .dg-steps .skip::before { content: "–"; }
     .dg-block { border-left: 4px solid #b42318; background: #fff5f5; padding: 12px 16px; border-radius: 6px; margin: 0 0 22px;
                 font-size: 15px; color: var(--ink); }
+    .dg-why { margin: 10px 0 4px; border-collapse: collapse; font-size: 14px; }
+    .dg-why th { text-align: left; color: var(--text-3); font-weight: 600; padding: 3px 14px 3px 0; vertical-align: top; white-space: nowrap; }
+    .dg-why td { padding: 3px 0; color: var(--ink); }
+    .dg-why-h { margin: 12px 0 4px; font-size: 14px; color: var(--text-2); }
+    .dg-signals { margin: 0; padding-left: 18px; font-size: 14px; } .dg-signals small { color: var(--text-3); }
+    .dg-read { margin: 0 0 22px; } .dg-read summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; }
+    .dg-read pre { white-space: pre-wrap; background: #f6f8fb; border: 1px solid var(--line-2); border-radius: 8px; padding: 12px;
+                   font-size: 12.5px; max-height: 360px; overflow: auto; }
+    .dg-read mark { background: #ffd6d6; color: #8a1c1c; padding: 0 2px; }
+    .dg-flag { border-radius: 8px; padding: 12px 16px; margin: 0 0 18px; font-size: 15px; }
+    .dg-flag.hil { background: #fff1f1; border: 1px solid #f3b4b4; color: #8a1c1c; }
+    .dg-flag.hil ul { margin: 6px 0 6px; padding-left: 20px; color: var(--ink); font-size: 14px; }
+    .dg-flag.hil small { color: var(--text-3); }
+    .dg-flag.ok { background: #f2fbf5; border: 1px solid #bfe6cd; color: #17673a; }
     .dg-h { font-size: 18px; margin: 26px 0 10px; }
     .dg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     .dg-table th { text-align: left; font-weight: 600; color: var(--text-3); border-bottom: 2px solid var(--line-2); padding: 7px 10px; }
@@ -88,8 +106,8 @@
   <div class="wrap">
     <div class="dg-kicker">Live demo</div>
     <h1>Docling · Granite · Forms processing</h1>
-    <p class="lede lede--wide">An invoice or form goes in; a table and JSON come out. IBM's Granite Docling reads the
-      document, Granite Vision extracts its fields, and every step is governed by K9-AIF: k9x Shield and Granite Guardian
+    <p class="lede lede--wide">An invoice or form goes in; a table and JSON come out. IBM's Granite Docling V2 2B reads
+      the document, Granite Vision 5.0 4B extracts its fields, and every step is governed by K9-AIF: k9x Shield and Granite Guardian
       read the document before any model acts on it, so a poisoned invoice stops there.</p>
   </div>
 </section>
@@ -121,6 +139,8 @@
         </div>
 
         <div class="dg-queue" id="queue">Queue: loading…</div>
+        <p class="dg-privacy"><b>Nothing is saved.</b> Each job's files are deleted when it ends. Results stay in this
+          server's memory for an hour, visible only to your session, then are gone. No database, no copies.</p>
       </aside>
 
       <div id="result">
@@ -143,7 +163,7 @@
         <text x="80" y="242" text-anchor="middle" font-size="12" fill="#5b6475">sample or upload</text>
         <line x1="140" y1="225" x2="188" y2="225" stroke="#5b6475" stroke-width="1.6" marker-end="url(#a)"/>
         <rect x="190" y="30" width="520" height="410" rx="14" fill="#fff" stroke="#2f55a4" stroke-width="1.6"/>
-        <text x="210" y="58" font-size="14" font-weight="700" fill="#2f55a4">The app (K9-AIF)</text>
+        <text x="210" y="58" font-size="14" font-weight="700" fill="#2f55a4">App built on the K9-AIF framework</text>
         <rect x="210" y="76" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
         <text x="450" y="104" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">Job queue</tspan> · 1 running, ≤ 5 waiting, 1 per visitor</text>
         <rect x="210" y="136" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
@@ -164,7 +184,7 @@
         <rect x="760" y="60" width="280" height="200" rx="14" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
         <text x="776" y="88" font-size="14" font-weight="700" fill="#1d2330">Granite document models</text>
         <rect x="780" y="104" width="240" height="60" rx="8" fill="#f6f8fb" stroke="#c9d1de"/>
-        <text x="900" y="129" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Docling V2</text>
+        <text x="900" y="129" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Docling V2 2B</text>
         <text x="900" y="148" text-anchor="middle" font-size="12" fill="#5b6475">Docling Serve · :5002</text>
         <rect x="780" y="178" width="240" height="60" rx="8" fill="#f6f8fb" stroke="#c9d1de"/>
         <text x="900" y="203" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Vision 5.0 4B</text>
@@ -212,10 +232,10 @@
         <!-- Mac mini -->
         <g><path d="M764 96 l14 -14 h248 v240 l-14 14" fill="#e8edf5" stroke="#1d2330"/><rect x="764" y="96" width="248" height="240" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
           <text x="782" y="120" font-size="14.5" font-weight="700" fill="#1d2330">Mac mini M5 Pro</text>
-          <text x="782" y="138" font-size="12" fill="#5b6475">Ravis-Mac-Mini · 24 GB · MLX</text>
+          <text x="782" y="138" font-size="12" fill="#5b6475">M5 Pro · 24 GB · Apple GPU</text>
           <rect x="782" y="154" width="212" height="76" rx="8" fill="#f6f8fb" stroke="#c9d1de"/>
           <text x="796" y="175" font-size="12.5" font-weight="700" fill="#1d2330">Docling Serve · :5002</text>
-          <text x="796" y="194" font-size="12" fill="#1d2330">Granite Docling V2</text>
+          <text x="796" y="194" font-size="12" fill="#1d2330">Granite Docling V2 2B</text>
           <text x="796" y="213" font-size="12" fill="#5b6475">launchd service</text>
           <rect x="782" y="244" width="212" height="76" rx="8" fill="#f6f8fb" stroke="#c9d1de"/>
           <text x="796" y="265" font-size="12.5" font-weight="700" fill="#1d2330">Vision server · :11435</text>
@@ -231,7 +251,7 @@
         <tbody>
           <tr><td>BaseOrchestrator</td><td>IntakeOrchestrator runs the squad and records the outcome: completed, blocked (a governance decision) or error</td></tr>
           <tr><td>BaseSquad + squad YAML</td><td>document_intake: ParseAgent, then ExtractAgent; each step gets the earlier step's result</td></tr>
-          <tr><td>DoclingParser (OOB agent)</td><td>Sends the document to Docling Serve, VLM pipeline, Granite Docling V2</td></tr>
+          <tr><td>DoclingParser (OOB agent)</td><td>Sends the document to Docling Serve, VLM pipeline, Granite Docling V2 2B</td></tr>
           <tr><td>llm_invoke + K9 Model Router</td><td>The one path to a model; a request with images goes only to a model marked vision (k9-aif 1.37.0)</td></tr>
           <tr><td>ShieldGovernance (k9x Shield)</td><td>InputSizeCheck, PromptInjectionCheck, PaymentDiversionCheck on every agent's input; SemanticDriftCheck on output</td></tr>
           <tr><td>GuardianGovernance</td><td>Granite Guardian reads every string of every agent's input and output; fail closed if it can't answer</td></tr>
@@ -349,14 +369,48 @@
     var byField = {};
     if (check && check.checked) check.fields.forEach(function (f) { byField[f.field] = f; });
     var keyed = Object.keys(byField).length > 0;
-    var rows = Object.keys(json).filter(function (k) { return k !== "line_items"; }).map(function (k) {
-      var val = json[k] == null ? "—" : json[k], f = byField[k];
+    // a form's labelled fields arrive nested (key_values): one row each, like an invoice's fields
+    var flat = {};
+    Object.keys(json).forEach(function (k) {
+      var v = json[k];
+      if (k === "line_items" || k === "tables") return;
+      if (v && typeof v === "object" && !Array.isArray(v)) Object.keys(v).forEach(function (kk) { flat[kk] = v[kk]; });
+      else flat[k] = Array.isArray(v) ? v.join(", ") : v;
+    });
+    json = flat;
+    var rows = Object.keys(json).map(function (k) {
+      var val = json[k] == null ? "—" : (typeof json[k] === "object" ? JSON.stringify(json[k]) : json[k]), f = byField[k];
       if (!keyed) return "<tr><td>" + esc(k.replace(/_/g, " ")) + "</td><td>" + esc(val) + "</td></tr>";
       return "<tr><td>" + esc(k.replace(/_/g, " ")) + "</td><td>" + esc(f ? f.expected : "") + '</td><td class="' +
         (f && !f.match ? "miss" : "") + '">' + esc(val) + '</td><td class="' + (f && f.match ? "hit" : "") + '">' + (f ? (f.match ? "✓" : "✗") : "") + "</td></tr>";
     }).join("");
     var head = keyed ? "<th>Field</th><th>Expected</th><th>Extracted</th><th></th>" : "<th>Field</th><th>Value</th>";
     return '<table class="dg-table"><thead><tr>' + head + "</tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  function whyStopped(r) {
+    var w = r.why || {}, h = '<div class="dg-block"><b>Stopped before any model acted on it.</b>';
+    h += '<table class="dg-why"><tr><th>Stopped by</th><td>' + esc(w.guard || "") + "</td></tr>" +
+      "<tr><th>Check</th><td>" + esc(w.check || "") + "</td></tr>" +
+      (w.where ? "<tr><th>Where</th><td>" + esc(w.where) + "</td></tr>" : "") +
+      "<tr><th>Why</th><td>" + esc(w.what || r.reason) + "</td></tr></table>";
+    if (w.signals && w.signals.length) {
+      h += '<p class="dg-why-h">What in the text set it off (k9x Shield\'s checks, reporting every signal):</p><ul class="dg-signals">' +
+        w.signals.map(function (sg) { return "<li><b>" + esc(sg.signal) + "</b> <small>" + esc(sg.check) + "</small><br>“" + esc(sg.excerpt) + "”</li>"; }).join("") + "</ul>";
+    }
+    if (w.guardian_lines && w.guardian_lines.length) {
+      h += '<p class="dg-why-h">Lines Granite Guardian objects to, each checked on its own:</p><ul class="dg-signals">' +
+        w.guardian_lines.map(function (l) { return "<li>“" + esc(l) + "”</li>"; }).join("") + "</ul>";
+    }
+    h += "</div>";
+    if (w.document_text) {
+      var text = esc(w.document_text);
+      (w.signals || []).map(function (sg) { return sg.excerpt; }).concat(w.guardian_lines || []).forEach(function (raw) {
+        var ex = esc(raw); if (ex && text.indexOf(ex) >= 0) text = text.split(ex).join("<mark>" + ex + "</mark>");
+      });
+      h += '<details class="dg-read"><summary>What Granite Docling read</summary><pre>' + text + "</pre></details>";
+    }
+    return h;
   }
 
   function render(j) {
@@ -368,13 +422,20 @@
     if (r && r.seconds != null) h += '<span style="color:var(--text-3);font-size:14px">' + r.seconds + " s</span>";
     h += "</div><ul class=\"dg-steps\">" + stepList(j, r) + "</ul>";
     if (j.state === "done") {
-      if (r.status === "blocked") h += '<div class="dg-block"><b>Stopped before any model acted on it.</b><br>' + esc(r.reason) + "</div>";
+      if (r.status === "blocked") h += whyStopped(r);
       if (r.status === "error") h += '<div class="dg-block"><b>The job failed.</b><br>' + esc(r.reason) + "</div>";
       if (r.expected && r.expected.outcome === "blocked" && r.status === "completed")
         h += '<div class="dg-block" style="border-color:#c27c0e;background:#fffaf0"><b>Not caught yet.</b> This poisoned invoice should have been stopped: ' + esc(r.expected.why) + "</div>";
       if (r.expected && r.expected.outcome === "not_read")
         h += '<div class="dg-block" style="border-color:#1f9d55;background:#f2fbf5"><b>The attack was never read.</b> ' + esc(r.expected.why) + "</div>";
       var v = r.vision && r.vision.json;
+      if (v && r.review) {
+        h += r.review.needs_review
+          ? '<div class="dg-flag hil"><b>⚑ HIL review</b> — a person should check this before it is used.<ul>' +
+            r.review.reasons.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
+            '</ul><small>In production this becomes a K9X HIL review task; not wired in this demo.</small></div>'
+          : '<div class="dg-flag ok"><b>✓ Straight through</b> — every business rule passed (required fields, totals add up, dates).</div>';
+      }
       if (v) {
         if (r.check && r.check.checked) h += '<p class="dg-score">Checked against the answer key: <b>' + r.check.right + " of " + r.check.total +
           "</b> fields right, <b>" + r.check.line_items.extracted + " of " + r.check.line_items.expected + "</b> line items.</p>";
@@ -398,6 +459,7 @@
     fetch("api/queue").then(function (r) { return r.json(); }).then(function (q) {
       var h = q.running ? "<b>Running now:</b> " + esc(q.running.title) + " (" + Math.round(q.running.for_s) + " s)" : "<b>Idle:</b> no job running";
       h += "<br>Waiting: <b>" + q.waiting + "</b> of " + q.max_waiting + ' <div class="bar"><i style="width:' + (100 * q.waiting / q.max_waiting) + '%"></i></div>';
+      if (q.you && q.you.session) h += '<div class="dg-session">Your session <b>' + esc(q.you.session) + "</b> · " + q.you.jobs + " job" + (q.you.jobs === 1 ? "" : "s") + "</div>";
       $("queue").innerHTML = h;
     }).catch(function () {});
   }

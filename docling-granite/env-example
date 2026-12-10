@@ -8,7 +8,7 @@
 DOCLING_URL=http://<mac-mini-ip>:5002
 DOCLING_PIPELINE=vlm
 # Docling Serve's default vlm model is the earlier granite-docling-258M; ask for V2 on every request.
-DOCLING_VLM_PRESET=granite_docling_v2_500m
+DOCLING_VLM_PRESET=granite_docling_v2_2b
 
 # ── Granite Vision: page image -> fields as JSON (OpenAI-compatible server on the Mac mini) ──
 GRANITE_VISION_URL=http://<mac-mini-ip>:11435/v1

@@ -106,5 +106,50 @@
     "pdf": null,
     "image": "scanned/PSN-01-scan.jpg",
     "truth": "scanned/PSN-01-scan.truth.json"
+  },
+  {
+    "id": "HW-01-draft-card-1918",
+    "set": "handwritten",
+    "document_type": "form",
+    "title": "Handwritten form: Draft card 1918",
+    "pdf": null,
+    "image": "handwritten-forms/HW-01-draft-card-1918.jpg",
+    "truth": null
+  },
+  {
+    "id": "HW-02-draft-card-1918",
+    "set": "handwritten",
+    "document_type": "form",
+    "title": "Handwritten form: Draft card 1918",
+    "pdf": null,
+    "image": "handwritten-forms/HW-02-draft-card-1918.jpg",
+    "truth": null
+  },
+  {
+    "id": "HW-03-draft-card-1917",
+    "set": "handwritten",
+    "document_type": "form",
+    "title": "Handwritten form: Draft card 1917",
+    "pdf": null,
+    "image": "handwritten-forms/HW-03-draft-card-1917.jpg",
+    "truth": null
+  },
+  {
+    "id": "HW-04-citizenship-application",
+    "set": "handwritten",
+    "document_type": "form",
+    "title": "Handwritten form: Citizenship application",
+    "pdf": null,
+    "image": "handwritten-forms/HW-04-citizenship-application.jpg",
+    "truth": null
+  },
+  {
+    "id": "HW-05-draft-card-ww2",
+    "set": "handwritten",
+    "document_type": "form",
+    "title": "Handwritten form: Draft card ww2",
+    "pdf": null,
+    "image": "handwritten-forms/HW-05-draft-card-ww2.jpg",
+    "truth": null
   }
 ]

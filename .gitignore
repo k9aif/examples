@@ -18,3 +18,6 @@ logs/
 # docling-granite: local state, uploads, venvs
 docling-granite/runtime/
 docling-granite/.venv*/
+
+# docling-granite: third-party handwriting samples, local testing only (no republishing licence)
+docling-granite/samples/handwritten/
