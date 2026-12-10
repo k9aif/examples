@@ -221,12 +221,13 @@ def queue_status(request: Request):
 
 
 @api.post("/api/jobs")
-async def submit(request: Request, sample_id: Optional[str] = Form(None), file: Optional[UploadFile] = File(None)):
+async def submit(request: Request, sample_id: Optional[str] = Form(None), file: Optional[UploadFile] = File(None),
+                 document_type: Optional[str] = Form(None)):
     visitor = _visitor(request)
     if not visitor:
         raise HTTPException(400, "Please reload the page.")
     if file is not None and file.filename:
-        spec = await _upload_spec(file)
+        spec = await _upload_spec(file, "invoice" if document_type == "invoice" else "form")
     elif sample_id:
         s = samples().get(sample_id)
         if not s:
@@ -256,7 +257,7 @@ async def submit(request: Request, sample_id: Optional[str] = Form(None), file: 
     return job_view
 
 
-async def _upload_spec(file: UploadFile) -> Dict[str, Any]:
+async def _upload_spec(file: UploadFile, document_type: str = "form") -> Dict[str, Any]:
     if not UPLOADS_ENABLED:
         raise HTTPException(403, "Uploads are off on this page; pick a sample.")
     ext = Path(file.filename).suffix.lower().lstrip(".")
@@ -274,7 +275,7 @@ async def _upload_spec(file: UploadFile) -> Dict[str, Any]:
         shutil.rmtree(d, ignore_errors=True)
         raise HTTPException(400, f"Can't read that file: {exc}")
     return {"title": f"Your upload ({Path(file.filename).name[:60]})", "path": str(path), "image": None,
-            "document_type": "invoice", "truth": None, "work_dir": str(d), "upload_dir": str(d)}
+            "document_type": document_type, "truth": None, "work_dir": str(d), "upload_dir": str(d)}
 
 
 def _own(request: Request, job_id: str) -> Dict[str, Any]:

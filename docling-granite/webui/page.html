@@ -31,6 +31,13 @@
                 color: var(--text-3); margin: 0 0 6px; }
     .dg-side select, .dg-side input[type=file] { width: 100%; font: 15px var(--sans); color: var(--ink); }
     .dg-side select { height: 44px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface); }
+    .dg-preview { cursor: zoom-in; }
+    .dg-preview-cap { font-size: 12.5px; color: var(--text-3); margin-top: 4px; }
+    .dg-type { display: block; margin-top: 8px; font-size: 13px; color: var(--text-2); }
+    .dg-type select { height: 34px; margin-top: 4px; font-size: 14px; }
+    .dg-zoom { position: fixed; inset: 0; z-index: 1000; background: rgba(10,14,22,.85); display: flex;
+               align-items: center; justify-content: center; cursor: zoom-out; padding: 24px; }
+    .dg-zoom img { max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
     .dg-preview { margin-top: 12px; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; background: #f6f8fb;
                   height: 260px; display: flex; align-items: flex-start; justify-content: center; }
     .dg-preview img { width: 100%; object-fit: cover; object-position: top; }
@@ -130,17 +137,22 @@
       <aside class="dg-side">
         <label class="dg-label" for="sample">Pick a document</label>
         <select id="sample"><option>Loading…</option></select>
-        <div class="dg-preview" id="preview"></div>
-        <button class="btn dg-run" id="run">Run</button>
 
         <div id="upload-box">
           <div class="dg-or">or upload your own</div>
           <div class="dg-upload">
             <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg">
+            <label class="dg-type">What is it?
+              <select id="doctype"><option value="form">Form or other document</option><option value="invoice">Invoice</option></select>
+            </label>
             <div id="upload-limits"></div>
             <div class="note">Please don't upload real personal information. Files are deleted when the job ends.</div>
           </div>
         </div>
+
+        <div class="dg-preview" id="preview" title="Click to enlarge"></div>
+        <div class="dg-preview-cap" id="preview-cap"></div>
+        <button class="btn dg-run" id="run">Run</button>
 
         <div class="dg-queue" id="queue">Queue: loading…</div>
         <p class="dg-privacy"><b>Nothing is saved.</b> Each job's files are deleted when it ends. Results stay in this
@@ -304,12 +316,29 @@
     $("upload-limits").textContent = d.uploads.types.join(", ").toUpperCase() + " · up to " + d.uploads.max_mb +
       " MB · " + d.uploads.max_pages + " pages";
   });
-  function preview() { var s = samples[$("sample").value]; $("preview").innerHTML = s ? '<img alt="" src="' + esc(s.image) + '">' : ""; }
+  // the preview always shows what Run will send: the chosen file, else the picked sample
+  var fileUrl = null;
+  function preview() {
+    var f = $("file").files[0], s = samples[$("sample").value];
+    if (fileUrl) { URL.revokeObjectURL(fileUrl); fileUrl = null; }
+    if (f && /^image\//.test(f.type)) { fileUrl = URL.createObjectURL(f); $("preview").innerHTML = '<img alt="" src="' + fileUrl + '">'; }
+    else if (f) $("preview").innerHTML = '<div class="dg-empty" style="padding:20px">PDF: ' + esc(f.name) + "</div>";
+    else $("preview").innerHTML = s ? '<img alt="" src="' + esc(s.image) + '">' : "";
+    $("preview-cap").textContent = f ? "Your file: " + f.name : (s ? s.title : "");
+  }
   $("sample").addEventListener("change", function () { $("file").value = ""; preview(); });
+  $("file").addEventListener("change", preview);
+  $("preview").addEventListener("click", function () {
+    var img = $("preview").querySelector("img"); if (!img) return;
+    var z = document.createElement("div"); z.className = "dg-zoom"; z.innerHTML = '<img alt="" src="' + img.src + '">';
+    var close = function () { z.remove(); document.removeEventListener("keydown", esc_); };
+    var esc_ = function (e) { if (e.key === "Escape") close(); };
+    z.addEventListener("click", close); document.addEventListener("keydown", esc_); document.body.appendChild(z);
+  });
 
   $("run").addEventListener("click", function () {
     var fd = new FormData(), f = $("file").files[0];
-    if (f) fd.append("file", f); else fd.append("sample_id", $("sample").value);
+    if (f) { fd.append("file", f); fd.append("document_type", $("doctype").value); } else fd.append("sample_id", $("sample").value);
     $("run").disabled = true;
     fetch("api/jobs", { method: "POST", body: fd }).then(function (r) {
       return r.json().then(function (d) { return { ok: r.ok, d: d }; });
