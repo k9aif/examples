@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Documents with IBM Granite | K9X Examples</title>
+  <title>Demo: Documents with IBM Granite | K9X Examples</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Read invoices and forms with IBM's Granite Docling and Granite Vision models, every step governed by K9-AIF: k9x Shield and Granite Guardian stop poisoned documents before a model reads them.">
   <meta name="author" content="Ravi Natarajan">
@@ -13,6 +13,10 @@
   <link rel="stylesheet" href="https://k9x.ai/site.css?v=93b3c82d78">
   
   <style>
+    .dg-kicker { font-size: 13px; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: #1f9d55;
+                 margin-bottom: 6px; }
+    .dg-kicker::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%;
+                         background: #1f9d55; vertical-align: 1px; }
     .dg-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line-2); margin-bottom: 26px; }
     .dg-tab { font: 600 15px var(--sans); color: var(--text-2); background: none; border: 0; border-bottom: 3px solid transparent;
               padding: 10px 16px; cursor: pointer; }
@@ -251,6 +255,7 @@
 
 <section class="page-head page-head--compact">
   <div class="wrap">
+    <div class="dg-kicker">Live demo</div>
     <h1>Documents with IBM Granite</h1>
     <p class="lede lede--wide">An invoice or form goes in; a table and JSON come out. IBM's Granite Docling reads the
       document, Granite Vision extracts its fields, and every step is governed by K9-AIF: k9x Shield and Granite Guardian
