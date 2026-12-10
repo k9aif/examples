@@ -53,6 +53,15 @@ from weather_zip.service import ask, ask_stream
 
 STATIC = Path(__file__).resolve().parent / "static"
 STATE: dict = {}
+# Served under a path prefix on examples.k9x.ai (BASE_PATH=/openai in the container); empty locally, so ./run.sh
+# still serves at /. Pages, redirects and the sign-in cookie all follow it; _StripBasePath (end of file) removes it
+# from incoming paths, since the tunnel passes the prefix through.
+BASE_PATH = "/" + os.environ.get("BASE_PATH", "").strip("/") if os.environ.get("BASE_PATH", "").strip("/") else ""
+
+
+def _u(path: str) -> str:
+    """An app path ("/login") as the browser must request it ("/openai/login" under BASE_PATH)."""
+    return BASE_PATH + path
 RATE_PER_MIN = int(os.environ.get("WEATHER_RATE_PER_MIN", "6"))
 _HITS: dict = defaultdict(deque)
 _ONE_AT_A_TIME = asyncio.Semaphore(int(os.environ.get("WEATHER_CONCURRENCY", "1")))
@@ -135,7 +144,21 @@ def _page(name: str, sid: str | None = None) -> str:
             .replace("__BUILD__", html.escape(os.environ.get("APP_VERSION", "local")))
             .replace("__DEMO_CSS_V__", "__V:demo.css__"))
     # __V:<static file>__ -> its content hash: a changed file gets a new URL, so a CDN never serves a stale copy
-    return re.sub(r"__V:([\w.-]+)__", lambda m: _content_hash(m.group(1)), text)
+    text = re.sub(r"__V:([\w.-]+)__", lambda m: _content_hash(m.group(1)), text)
+    return _prefixed(text)
+
+
+_APP_PATHS = "api|static|login|logout|app|ap|patterns|guardrails|health"
+
+
+def _prefixed(text: str) -> str:
+    """Absolute app URLs in a page get BASE_PATH: href/src/action="/..." and JS string literals naming an app path
+    ("/api/...", `/login`, ...). Nothing changes when BASE_PATH is empty."""
+    import re
+    if not BASE_PATH:
+        return text
+    text = re.sub(r'\b(href|src|action)="/(?!/)', lambda m: f'{m.group(1)}="{BASE_PATH}/', text)
+    return re.sub(r"([\"'`])/(" + _APP_PATHS + r")(?=[/?#\"'`])", lambda m: f"{m.group(1)}{BASE_PATH}/{m.group(2)}", text)
 
 
 def _content_hash(name: str) -> str:
@@ -210,7 +233,7 @@ def login(request: Request, username: str = Form(...), password: str = Form(...)
     _rate_limit("login:" + _client(request))
     ok = hmac.compare_digest(username, DEMO_USER) & hmac.compare_digest(password, DEMO_PASSWORD)
     if not ok:
-        return RedirectResponse("/login?error=1", status_code=303)
+        return RedirectResponse(_u("/login?error=1"), status_code=303)
     now = time.time()
     for old in [k for k, t in _SESSIONS.items() if now - t > _SESSION_TTL_S]:
         _SESSIONS.pop(old, None)
@@ -222,9 +245,10 @@ def login(request: Request, username: str = Form(...), password: str = Form(...)
         target = "/"                           # Sign in on the landing page: stay there, pick a use case
     else:
         target = "/ap" if tab == "ap" else "/app" + (f"#{tab}" if tab in _TABS else "")   # use case 3 is its own page
-    resp = RedirectResponse(target, status_code=303)
+    resp = RedirectResponse(_u(target), status_code=303)
     secure = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
-    resp.set_cookie(_COOKIE, _sign(sid), httponly=True, samesite="lax", secure=secure, max_age=_SESSION_TTL_S)
+    resp.set_cookie(_COOKIE, _sign(sid), httponly=True, samesite="lax", secure=secure, max_age=_SESSION_TTL_S,
+                    path=BASE_PATH or "/")      # each example on examples.k9x.ai keeps its own session
     return resp
 
 
@@ -233,15 +257,15 @@ def logout(request: Request):
     sid = _session(request)
     if sid:
         _SESSIONS.pop(sid, None)
-    resp = RedirectResponse("/", status_code=303)
-    resp.delete_cookie(_COOKIE)
+    resp = RedirectResponse(_u("/"), status_code=303)
+    resp.delete_cookie(_COOKIE, path=BASE_PATH or "/")
     return resp
 
 
 @app.get("/app")
 def demo_app(request: Request):
     if _session(request) is None:
-        return RedirectResponse("/login", status_code=303)
+        return RedirectResponse(_u("/login"), status_code=303)
     return HTMLResponse(_page("index.html", _session(request)), headers={"Cache-Control": "no-store, private"})
 
 
@@ -249,7 +273,7 @@ def demo_app(request: Request):
 def ap_demo(request: Request):
     """Use case 3, accounts payable with K9X HIL: its own page (the weather demo is /app)."""
     if _session(request) is None:
-        return RedirectResponse("/login", status_code=303)
+        return RedirectResponse(_u("/login"), status_code=303)
     return HTMLResponse(_page("ap.html", _session(request)), headers={"Cache-Control": "no-store, private"})
 
 
@@ -490,3 +514,23 @@ async def ap_batch(request: Request):
     _ap_queue_full(rt, len(BATCH))
     ids = [await asyncio.to_thread(rt.submit, key, sid) for key in BATCH]
     return JSONResponse({"run_ids": ids}, headers=_NO_STORE)
+
+
+class _StripBasePath:
+    """examples.k9x.ai/openai/app reaches this app as /openai/app (the tunnel keeps the prefix): serve it as /app.
+    Paths without the prefix still work (/health for local checks). Lifespan events pass straight through."""
+
+    def __init__(self, inner, base: str):
+        self.inner, self.base = inner, base
+
+    async def __call__(self, scope, receive, send):
+        if self.base and scope["type"] in ("http", "websocket"):
+            path = scope["path"]
+            if path == self.base or path.startswith(self.base + "/"):
+                scope = dict(scope, path=path[len(self.base):] or "/")
+                scope["raw_path"] = scope["path"].encode()
+        await self.inner(scope, receive, send)
+
+
+api = app                                   # the FastAPI app (routes above)
+app = _StripBasePath(api, BASE_PATH)        # what uvicorn serves (webui.app:app)

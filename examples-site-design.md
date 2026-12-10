@@ -68,6 +68,39 @@ example, the default. Each live example gets a card in the catalog linking to it
 
 Add the host to the k9x dashboard (`apps.yaml`) and the ecosystem catalog, as every hosted service is.
 
+## A landing page, OpenAI under `/openai` (agreed 2026-12-09; BUILT 2026-12-10)
+
+Replaces "No landing page" and "the OpenAI example owns the root". Done 2026-12-10: openai.k9x.ai was removed
+from the tunnel (Ravi), so the OpenAI app moved under `/openai` (`BASE_PATH`, `webui/app.py`) and the root is the
+landing page (`landing/`, port 8120). Tunnel routes, in this order:
+
+| Route on examples.k9x.ai | Service |
+|---|---|
+| `^/openai(/.*)?$` | `localhost:8121` (OpenAI example, `BASE_PATH=/openai`) |
+| `^/invoices(/.*)?$` | `localhost:8122` (when built) |
+| `^/docling-granite(/.*)?$` | `localhost:8123` (when built) |
+| everything else | `localhost:8120` (landing page) |
+
+Old openai.k9x.ai links (video, blog, K9X HIL tasks): a proxied DNS record for `openai` plus a Cloudflare
+Redirect Rule `openai.k9x.ai/*` → `https://examples.k9x.ai/openai/${1}` (301, path kept).
+
+| URL | Serves |
+|---|---|
+| `examples.k9x.ai/` | landing page: the example families, each with its examples and live status |
+| `/openai/...` | OpenAI Agents SDK examples (today's root app, with `BASE_PATH=/openai`) |
+| `/claude/...` | Claude Agent SDK examples |
+| `/docling-granite/...` | IBM Granite document models (`docling/design.md`), plus `/claims` |
+| `/process-studio/...` | Process Studio examples |
+
+What moving the OpenAI app costs (to do in one change):
+
+- `BASE_PATH=/openai`, its own cookie path, pages with relative URLs, as every other example.
+- `openai.k9x.ai/*` → `examples.k9x.ai/openai/*` redirect rule, path kept: the video, the blog and K9X HIL
+  cases link to openai.k9x.ai, including `/ap`. Check the links stored in existing HIL tasks.
+- Tunnel: `^/openai(/.*)?$` → 8121 above the landing page's rule; the root goes to the landing page.
+- The reserved-path list above stops mattering: every example has its own prefix.
+- k9x.ai/examples links and the dashboard entry updated.
+
 ## First new example: poisoned invoices (`/invoices`)
 
 The demo behind the blog post *Breaking the lethal trifecta: poisoned invoices* (draft, k9-aif-blogs).

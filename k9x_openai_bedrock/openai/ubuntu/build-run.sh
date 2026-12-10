@@ -8,7 +8,8 @@
 # Requires openai/.env on this host (copy env-example; set OLLAMA_BASE_URL). Not baked into the image.
 #
 # The container listens on 127.0.0.1:${HOST_PORT} only: a reverse proxy or tunnel on this host
-# (for example Cloudflare Tunnel -> localhost:8121) publishes it.
+# (Cloudflare Tunnel: examples.k9x.ai, path ^/openai(/.*)?$ -> localhost:8121) publishes it.
+# It serves under BASE_PATH=/openai (override with BASE_PATH=...; the app also answers unprefixed paths).
 #
 # Commands:
 #   build   build the image
@@ -65,12 +66,13 @@ case "$cmd" in
       -p "127.0.0.1:${HOST_PORT}:8121" \
       --env-file "$APP_DIR/.env" \
       -e K9_ENV=production \
+      -e BASE_PATH="${BASE_PATH:-/openai}" \
       "$IMAGE"
     echo ""
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo "  K9-AIF + OpenAI Agents SDK: weather by zip code"
     echo "  Local:  http://127.0.0.1:${HOST_PORT}"
-    echo "  Public: through your tunnel (e.g. https://openai.k9x.ai)"
+    echo "  Public: https://examples.k9x.ai${BASE_PATH:-/openai}/ (tunnel route ^/openai(/.*)?$ -> localhost:${HOST_PORT})"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     ;;
 

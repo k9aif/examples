@@ -16,6 +16,8 @@ K9_ENV=development
 
 # Page port for ./run.sh (the container listens on 8121; build-run.sh's HOST_PORT changes that).
 PORT=8003
+# Path prefix on examples.k9x.ai: empty locally (served at /); the container sets BASE_PATH=/openai.
+# BASE_PATH=
 
 # Optional: a local framework checkout instead of PyPI.
 # K9_FRAMEWORK_DIR=/path/to/k9-aif-framework
