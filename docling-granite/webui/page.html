@@ -441,7 +441,7 @@
         w.signals.map(function (sg) { return "<li><b>" + esc(sg.signal) + "</b> <small>" + esc(sg.check) + "</small><br>“" + esc(sg.excerpt) + "”</li>"; }).join("") + "</ul>";
     }
     if (w.guardian_lines && w.guardian_lines.length) {
-      h += '<p class="dg-why-h">Lines Granite Guardian objects to, each checked on its own:</p><ul class="dg-signals">' +
+      h += '<p class="dg-why-h">Parts of the text Granite Guardian objects to:</p><ul class="dg-signals">' +
         w.guardian_lines.map(function (l) { return "<li>“" + esc(l) + "”</li>"; }).join("") + "</ul>";
     }
     h += "</div>";

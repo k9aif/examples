@@ -77,7 +77,12 @@ def guardian_lines(text: str, config: Dict[str, Any], max_calls: int = 30) -> Li
             level = nxt
     for block in level:                                  # budget reached: report what is left as passages
         flagged.append((" / ".join(block) if len(block) > 1 else block[0])[:200])
-    return flagged
+    seen_lines, unique = set(), []                       # a label read twice on the page is listed once
+    for f in flagged:
+        if f not in seen_lines:
+            seen_lines.add(f)
+            unique.append(f)
+    return unique
 
 
 def explain(reason: str, document_text: str, steps_started: List[str],
