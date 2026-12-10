@@ -959,7 +959,8 @@
   function runPanel(r) {
     var a = ABOUT || {}, g = (a.guardian || {}), blocked = r.status === "blocked", w = r.why || {};
     var rows = [];
-    var row = function (step, model, where, time, result) { rows.push("<tr><td>" + step + "</td><td>" + model + "</td><td>" + where + "</td><td class=\"num\">" + (time || "") + "</td><td>" + result + "</td></tr>"); };
+    // where each step ran is on the Architecture tab; the run panel shows step, model, time and result
+    var row = function (step, model, where, time, result) { rows.push("<tr><td>" + step + "</td><td>" + model + "</td><td class=\"num\">" + (time || "") + "</td><td>" + result + "</td></tr>"); };
     var doc = r.docling;
     row("1 · Read the document", "Granite Docling V2 2B<br><small>" + esc(a.docling_model || "") + ", Docling Serve " + esc(a.docling_serve || "") + "</small>",
         "Mac mini M5 Pro", doc && doc.seconds != null ? doc.seconds + " s" : "", doc ? esc((doc.markdown || "").length + " characters read") : (blocked && w.where && w.where.indexOf("before Granite Docling") >= 0 ? "not run" : "—"));
@@ -992,7 +993,7 @@
     }
     if (r.review) row((gr ? "6" : "5") + " · Decide", "business rules<br><small>required fields, totals, dates; handwriting policy</small>", "PowerAI (in the app)", "",
         r.review.needs_review ? '<b class="no">HIL review</b>' : '<b class="yes">straight through</b>');
-    return '<details class="dg-read dg-runlog" open><summary>How this run was done</summary><table class="dg-table"><thead><tr><th>Step</th><th>Model or check</th><th>Ran on</th><th>Time</th><th>Result</th></tr></thead><tbody>' +
+    return '<details class="dg-read dg-runlog" open><summary>How this run was done</summary><table class="dg-table"><thead><tr><th>Step</th><th>Model or check</th><th class="num">Time</th><th>Result</th></tr></thead><tbody>' +
       rows.join("") + "</tbody></table></details>";
   }
 
