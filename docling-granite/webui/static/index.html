@@ -49,6 +49,8 @@
     .dg-queue b { color: var(--ink); }
     .dg-queue .bar { height: 6px; margin-top: 8px; border-radius: 3px; background: #fff; overflow: hidden; }
     .dg-queue .bar i { display: block; height: 100%; background: var(--accent); }
+    .dg-ids { margin: -6px 0 14px; font-size: 12.5px; color: var(--text-3); }
+    .dg-ids b { font-family: var(--mono, monospace); color: var(--ink); font-weight: 600; }
     .dg-session { margin-top: 10px; padding-top: 8px; border-top: 1px solid #fff; font-size: 13px; }
     .dg-session b { font-family: var(--mono, monospace); color: var(--accent); }
     .dg-privacy { margin-top: 12px; font-size: 12.5px; color: var(--text-3); line-height: 1.5; }
@@ -657,7 +659,8 @@
     else if (r.status === "blocked") h += '<span class="dg-pill blocked">Blocked</span>';
     else h += '<span class="dg-pill error">Failed</span>';
     if (r && r.seconds != null) h += '<span style="color:var(--text-3);font-size:14px">' + r.seconds + " s</span>";
-    h += "</div><ul class=\"dg-steps\">" + stepList(j, r) + "</ul>";
+    h += '</div><div class="dg-ids">Session <b>' + esc(j.session || "") + "</b> · Job <b>" + esc(j.id) + "</b></div>";
+    h += "<ul class=\"dg-steps\">" + stepList(j, r) + "</ul>";
     if (j.state === "done") {
       if (r.status === "blocked") h += whyStopped(r);
       if (r.status === "error") h += '<div class="dg-block"><b>The job failed.</b><br>' + esc(r.reason) + "</div>";

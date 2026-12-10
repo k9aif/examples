@@ -124,6 +124,12 @@ def _visitor(request: Request) -> str:
     return request.cookies.get(COOKIE) or ""
 
 
+def _session_ref(visitor: str) -> str:
+    """A short fingerprint of the visitor's session for the page; never the session id itself."""
+    import hashlib
+    return hashlib.sha256(visitor.encode()).hexdigest()[:8] if visitor else ""
+
+
 def _with_visitor(request: Request, resp: Response) -> Response:
     if not request.cookies.get(COOKIE):
         secure = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
@@ -206,12 +212,6 @@ def sample_file(name: str):
     return FileResponse(f, headers={"Cache-Control": "public, max-age=3600"})
 
 
-def _session_ref(visitor: str) -> str:
-    """A short fingerprint of the visitor's session for the page; never the session id itself."""
-    import hashlib
-    return hashlib.sha256(visitor.encode()).hexdigest()[:8] if visitor else ""
-
-
 @api.get("/api/queue")
 def queue_status(request: Request):
     snap = QUEUE.snapshot()
@@ -247,11 +247,13 @@ async def submit(request: Request, sample_id: Optional[str] = Form(None), file: 
         raise HTTPException(400, "Pick a sample or choose a file.")
     try:
         job = QUEUE.submit(visitor, spec)
+        job_view = QUEUE.view(job)
+        job_view["session"] = _session_ref(visitor)
     except QueueRefused as exc:
         if spec.get("upload_dir"):
             shutil.rmtree(spec["upload_dir"], ignore_errors=True)
         return JSONResponse({"refused": str(exc)}, status_code=429)
-    return QUEUE.view(job)
+    return job_view
 
 
 async def _upload_spec(file: UploadFile) -> Dict[str, Any]:
@@ -284,7 +286,9 @@ def _own(request: Request, job_id: str) -> Dict[str, Any]:
 
 @api.get("/api/jobs/{job_id}")
 def job_status(request: Request, job_id: str):
-    return QUEUE.view(_own(request, job_id))
+    view = QUEUE.view(_own(request, job_id))
+    view["session"] = _session_ref(_visitor(request))
+    return view
 
 
 @api.get("/api/jobs/{job_id}/json")
