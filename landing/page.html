@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Examples | K9X</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Runnable examples of K9-AIF, the enterprise AI framework that works in addition to your agent SDK.">
+  <meta name="author" content="Ravi Natarajan">
+{{K9X_HEAD}}
+  <style>
+    /* The examples table; everything else comes from k9x.ai's site.css. */
+    .exl { width: 100%; border-collapse: collapse; }
+    .exl th { text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+              color: var(--text-3); padding: 10px 14px; border-bottom: 2px solid var(--line-2); }
+    .exl td { padding: 20px 14px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+    .exl tr:hover td { background: var(--accent-bg); }
+    .exl td.n { font-weight: 700; color: var(--accent); width: 36px; }
+    .exl .title { font-weight: 650; font-size: 18px; color: var(--ink); margin-bottom: 4px; }
+    .exl .what { color: var(--text-2); font-size: 15px; }
+    .exl ul { margin: 8px 0 0; padding-left: 18px; font-size: 14.5px; color: var(--text-2); }
+    .exl ul b { color: var(--ink); font-weight: 600; }
+    .exl td.with { font-size: 14px; color: var(--text-2); width: 220px; }
+    .exl td.go { width: 190px; white-space: nowrap; }
+    .exl .status { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 10px;
+                   border: 1px solid currentColor; margin-bottom: 10px; }
+    .exl .live { color: #1f9d55; } .exl .wip { color: #b26b00; } .exl .soon { color: var(--text-3); }
+    .exl .btn { margin: 0 6px 6px 0; }
+    .exl-note { margin-top: 28px; font-size: 14px; color: var(--text-3); }
+    @media (max-width: 760px) {
+      .exl thead { display: none; } .exl tr, .exl td { display: block; width: auto !important; }
+      .exl td { border: 0; padding: 4px 0; } .exl tr { border-bottom: 1px solid var(--line-2); padding: 16px 0; }
+      .exl td.n { display: none; }
+    }
+  </style>
+</head>
+<body>
+{{K9X_HEADER}}
+
+<main>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="https://k9x.ai/">Home</a><span class="sep">›</span><span aria-current="page">Examples</span></nav>
+
+<section class="page-head">
+  <div class="wrap">
+    <h1>Examples</h1>
+    <p class="lede">Runnable examples of K9-AIF, an enterprise AI framework that works in addition to your agent SDK.
+      Try each one here, or download it and run it on your own models.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <table class="exl">
+      <thead><tr><th></th><th>Example</th><th>Built with</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="n">1</td>
+          <td>
+            <div class="title">OpenAI Agents SDK</div>
+            <div class="what">Weather by ZIP code with OpenAI agents, a multi-agent handoff, and accounts payable where
+              K9X HIL decides the payments that need a person.</div>
+          </td>
+          <td class="with">OpenAI Agents SDK + K9-AIF</td>
+          <td class="go">
+            <span class="status live">Live</span><br>
+            <a class="btn btn--primary" href="openai/">Open</a><a class="btn btn--ghost"
+              href="https://github.com/k9aif/examples/tree/main/k9x_openai_bedrock/openai" target="_blank" rel="noopener">GitHub</a>
+          </td>
+        </tr>
+        <tr>
+          <td class="n">2</td>
+          <td>
+            <div class="title">Claude Agent SDK</div>
+            <div class="what">Claude agents run by the Claude Agent SDK, governed by K9-AIF through its Claude Agent SDK
+              orchestrator adapter.</div>
+          </td>
+          <td class="with">Claude Agent SDK + K9-AIF</td>
+          <td class="go"><span class="status soon">Coming</span></td>
+        </tr>
+        <tr>
+          <td class="n">3</td>
+          <td>
+            <div class="title">Complex forms processing</div>
+            <div class="what">Forms, invoices and scanned pages read by IBM's three Granite document models, each answer
+              checked against the document's answer key:</div>
+            <ul>
+              <li><b>Granite Docling V2</b>: converts the whole document into structured content</li>
+              <li><b>Granite Vision 5.0 4B</b>: extracts data from tables, charts, forms and dense layouts</li>
+              <li><b>Granite Embedding 748M Vision R2</b>: finds the right page straight from its image</li>
+            </ul>
+          </td>
+          <td class="with">IBM Granite models (Apache-2.0) + Docling + K9-AIF</td>
+          <td class="go"><span class="status wip">In progress</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="exl-note">Every example uses fictional companies, people and data. More focused examples, each teaching one
+      idea: <a href="https://k9x.ai/examples.html">k9x.ai/examples</a>. Questions and ideas:
+      <a href="https://forum.k9x.ai" target="_blank" rel="noopener">forum.k9x.ai</a>.</p>
+  </div>
+</section>
+</main>
+
+{{K9X_FOOTER}}
+{{K9X_SCRIPTS}}
+</body>
+</html>

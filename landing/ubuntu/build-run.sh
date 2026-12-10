@@ -7,7 +7,7 @@
 #
 # Commands:
 #   build   build the image
-#   start   start the container (port 8120, override with HOST_PORT)
+#   start   start the container (port 8124, override with HOST_PORT)
 #   stop    stop the container
 #   logs    tail logs
 #   all     build + start
@@ -19,7 +19,7 @@ APP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"                 # .../k9-aif-examples/la
 
 IMAGE="k9x-examples-landing:latest"
 CONTAINER="k9x-examples-landing"
-HOST_PORT="${HOST_PORT:-8120}"
+HOST_PORT="${HOST_PORT:-8124}"
 
 cmd="${1:-help}"
 case "$cmd" in
@@ -36,7 +36,7 @@ case "$cmd" in
     sudo podman run -d \
       --name "$CONTAINER" \
       --restart=always \
-      -p "127.0.0.1:${HOST_PORT}:8120" \
+      -p "127.0.0.1:${HOST_PORT}:8124" \
       "$IMAGE"
     for _ in $(seq 1 20); do
       curl -sf "http://127.0.0.1:${HOST_PORT}/health" >/dev/null 2>&1 && break

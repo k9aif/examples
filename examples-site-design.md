@@ -72,14 +72,14 @@ Add the host to the k9x dashboard (`apps.yaml`) and the ecosystem catalog, as ev
 
 Replaces "No landing page" and "the OpenAI example owns the root". Done 2026-12-10: openai.k9x.ai was removed
 from the tunnel (Ravi), so the OpenAI app moved under `/openai` (`BASE_PATH`, `webui/app.py`) and the root is the
-landing page (`landing/`, port 8120). Tunnel routes, in this order:
+landing page (`landing/`, port 8124). Tunnel routes, in this order:
 
 | Route on examples.k9x.ai | Service |
 |---|---|
 | `^/openai(/.*)?$` | `localhost:8121` (OpenAI example, `BASE_PATH=/openai`) |
 | `^/invoices(/.*)?$` | `localhost:8122` (when built) |
 | `^/docling-granite(/.*)?$` | `localhost:8123` (when built) |
-| everything else | `localhost:8120` (landing page) |
+| everything else | `localhost:8124` (landing page; 8120 is taken on PowerAI) |
 
 Old openai.k9x.ai links (video, blog, K9X HIL tasks): a proxied DNS record for `openai` plus a Cloudflare
 Redirect Rule `openai.k9x.ai/*` → `https://examples.k9x.ai/openai/${1}` (301, path kept).
