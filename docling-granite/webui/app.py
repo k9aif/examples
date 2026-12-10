@@ -105,6 +105,7 @@ def run_job(spec: Dict[str, Any]) -> Dict[str, Any]:
     if verify and parse:
         result["grade"] = grade(result["docling"]["markdown"], verify.get("output") or "", extract.get("output"))
         result["vision_text"] = (verify.get("output") or "")[:6000]
+        result["verify_ms"] = verify.get("latency_ms")
     if extract:
         result["review"] = review(spec.get("document_type", "invoice"), extract.get("output"), result.get("check"),
                                   handwritten=bool(spec.get("handwritten")), grade=result.get("grade"))

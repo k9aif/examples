@@ -97,6 +97,8 @@
     .dg-grade.warn { background: #fffaf0; border: 1px solid #f0d49b; color: #8a5a00; }
     .dg-grade.bad { background: #fff1f1; border: 1px solid #f3b4b4; color: #8a1c1c; }
     .dg-text mark.unc { background: #ffe9a8; color: inherit; border-bottom: 2px solid #e0a84a; cursor: help; }
+    .dg-run table td small { color: var(--text-3); }
+    .dg-run b.no { color: #b42318; } .dg-run b.yes { color: #1f9d55; }
     .dg-h { font-size: 18px; margin: 26px 0 10px; }
     .dg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     .dg-table th { text-align: left; font-weight: 600; color: var(--text-3); border-bottom: 2px solid var(--line-2); padding: 7px 10px; }
@@ -295,7 +297,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var samples = {}, polling = null, current = null;
+  var samples = {}, polling = null, current = null, ABOUT = null;
 
   // tabs: each has an address (#architecture), so a link can open it directly
   function showTab(name) {
@@ -453,6 +455,38 @@
     return h;
   }
 
+  // every step of this run: which model, where it ran, how long, what it decided
+  function runPanel(r) {
+    var a = ABOUT || {}, g = (a.guardian || {}), blocked = r.status === "blocked", w = r.why || {};
+    var rows = [];
+    var row = function (step, model, where, time, result) { rows.push("<tr><td>" + step + "</td><td>" + model + "</td><td>" + where + "</td><td class=\"num\">" + (time || "") + "</td><td>" + result + "</td></tr>"); };
+    var doc = r.docling;
+    row("1 · Read the document", "Granite Docling V2 2B<br><small>" + esc(a.docling_model || "") + ", Docling Serve " + esc(a.docling_serve || "") + "</small>",
+        "Mac mini M5 Pro", doc && doc.seconds != null ? doc.seconds + " s" : "", doc ? esc((doc.markdown || "").length + " characters read") : (blocked && w.where && w.where.indexOf("before Granite Docling") >= 0 ? "not run" : "—"));
+    var shieldStop = blocked && w.guard === "k9x Shield", guardStop = blocked && w.guard === "Granite Guardian";
+    row("2 · Screen it", "k9x Shield<br><small>code: InputSize, PromptInjection, PaymentDiversion</small>", "PowerAI (in the app)", "",
+        shieldStop ? '<b class="no">blocked</b> (' + esc(w.check) + ")" : "passed");
+    row("", "Granite Guardian<br><small>" + esc(g.model || "") + ", fail closed</small>", "PowerAI · RTX 5090", "",
+        guardStop ? '<b class="no">blocked</b>' : (shieldStop ? "not reached" : "passed"));
+    var v = r.vision;
+    row("3 · Extract the fields", "Granite Vision 5.0 4B<br><small>" + esc(a.vision_model || "") + ", page image + Docling's text</small>", "Mac mini M5 Pro",
+        v && v.ms ? (v.ms / 1000).toFixed(1) + " s" : "", v ? "JSON, validated (K9JsonOutputFilter)" : "not run");
+    var gr = r.grade;
+    if (gr) {
+      row("4 · Second reading", "Granite Vision 5.0 4B<br><small>transcribes the page alone, without Docling's text</small>", "Mac mini M5 Pro",
+          r.verify_ms ? (r.verify_ms / 1000).toFixed(1) + " s" : "", gr.graded ? (r.vision_text || "").length + " characters read" : esc(gr.reason || ""));
+      row("5 · Grade", "no model<br><small>word-by-word agreement of the two readings, order-free</small>", "PowerAI (in the app)", "",
+          gr.graded ? "<b>" + Math.round(gr.agreement * 100) + "%</b> · " + gr.agreed + " of " + gr.words + " words agree" : "not graded");
+    } else if (r.check && r.check.checked) {
+      row("4 · Grade", "no model<br><small>each field against the sample's answer key</small>", "PowerAI (in the app)", "",
+          "<b>" + r.check.right + " of " + r.check.total + "</b> fields right");
+    }
+    if (r.review) row((gr ? "6" : "5") + " · Decide", "business rules<br><small>required fields, totals, dates; handwriting policy</small>", "PowerAI (in the app)", "",
+        r.review.needs_review ? '<b class="no">HIL review</b>' : '<b class="yes">straight through</b>');
+    return '<details class="dg-read dg-run" open><summary>How this run was done</summary><table class="dg-table"><thead><tr><th>Step</th><th>Model or check</th><th>Ran on</th><th>Time</th><th>Result</th></tr></thead><tbody>' +
+      rows.join("") + "</tbody></table></details>";
+  }
+
   function render(j) {
     var r = j.result, h = '<div class="dg-status"><h2>' + esc(j.title) + "</h2>";
     if (j.state !== "done") h += '<span class="dg-pill wait">' + (j.state === "queued" ? "Queued" : "Running") + "</span>";
@@ -522,6 +556,7 @@
         if (t) h += '<h3 class="dg-h">Tables Granite Docling found</h3>' + t;
       }
     }
+    if (j.state === "done" && r) h += runPanel(r);
     $("result").innerHTML = h;
   }
 
@@ -538,6 +573,7 @@
   // governance strip and versions, from the running system
   function about() {
     fetch("api/about").then(function (r) { return r.json(); }).then(function (a) {
+      ABOUT = a;
       var sh = a.shield, g = a.guardian;
       // the same read-only badge as k9chat and the OpenAI demo: "🛡️ Guardian: ON"; details on hover
       var shTip = "k9x Shield checks every agent's input (" + sh.ingress.join(", ") + ") and output (" + sh.egress.join(", ") +
