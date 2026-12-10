@@ -380,7 +380,7 @@
     <div id="tab-find" class="dg-arch" hidden>
       <h2>Find pages with Granite Embedding</h2>
       <p>A vendor faxed a 40-page packet: an agreement, letters, purchase orders, packing slips, and three invoices
-        somewhere in the middle. Reading every page with Granite Docling and Granite Vision would take minutes.
+        somewhere in the middle. Reading all 40 pages with Granite Docling and Granite Vision would take several minutes on this demo's hardware.
         <b>Granite Embedding 748M Vision R2</b> looks at each page's image once (an index), then finds the pages that
         answer a question in milliseconds, so only those pages are read. It runs on PowerAI's RTX 5090.</p>
       <p class="fp-note" id="fp-index">Indexing the packet…</p>
@@ -409,8 +409,7 @@
         <sup>3</sup> Estimate, worked out from the model card's numbers; not measured separately.</p>
       <p class="fp-note" style="margin-top:16px">Fictional packet, built for this demo. Each question goes through a
         governed K9-AIF agent (FindPagesAgent): k9x Shield and Granite Guardian screen the question and the answer.
-        The questions describe what the page shows ("a purchase order form"); measured here, a bare "the invoices"
-        ranked letters that talk about invoices first.</p>
+        The questions describe what the page shows ("a purchase order form"), its title, layout and fields, which is what a visual retriever matches.</p>
     </div>
 
     <div id="tab-arch" class="dg-arch" hidden>
@@ -434,7 +433,7 @@
         <rect x="210" y="76" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
         <text x="450" y="104" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">Job queue</tspan> · 1 running, ≤ 5 waiting, 1 per visitor</text>
         <rect x="210" y="136" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
-        <text x="450" y="164" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">IntakeOrchestrator</tspan> · <tspan font-weight="600">PageSearchOrchestrator</tspan> · each knows only its squad</text>
+        <text x="450" y="164" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">IntakeOrchestrator</tspan> · <tspan font-weight="600">PageSearchOrchestrator</tspan></text>
         <rect x="210" y="196" width="480" height="236" rx="10" fill="#fbfcfe" stroke="#c9d1de" stroke-dasharray="5 4"/>
         <text x="226" y="220" font-size="13" font-weight="700" fill="#5b6475">squad document_intake (YAML, BaseSquad)</text>
         <rect x="226" y="234" width="448" height="34" rx="6" fill="#fff4e5" stroke="#e0a84a"/>
@@ -646,7 +645,7 @@
         </tbody>
       </table>
       <p style="margin-top:18px">Throughput is measured, not assumed: each model is load-tested on the chosen GPU before
-        sizing. Here, Granite Docling V2 2B takes 4 to 8 s a page on one Mac mini, a floor, not a production number.</p>
+        sizing. Here, Granite Docling V2 2B takes 4 to 8 s a page on one Mac mini (Apple GPU, MLX): a small single-machine setup, not a production GPU server.</p>
       <p>Full design, with sizing, sessions, audit trail, order of work and open questions:
         <a href="https://github.com/k9aif/examples/blob/main/docling-granite/production-design.md" target="_blank" rel="noopener">production-design.md</a>.</p>
     </div>
