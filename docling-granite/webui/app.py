@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT))
 from intake.jobs import JobQueue, QueueRefused          # noqa: E402
 from intake.runtime import load_env, orchestrator, page_image, run_document   # noqa: E402
 from intake.explain import explain                     # noqa: E402
+from intake.grading import grade                       # noqa: E402
 from intake.review import review                       # noqa: E402
 from intake.scoring import score                       # noqa: E402
 
@@ -81,7 +82,10 @@ def run_job(spec: Dict[str, Any]) -> Dict[str, Any]:
     path, image = Path(spec["path"]), Path(spec["image"]) if spec.get("image") else None
     if image is None:
         image = page_image(path, Path(spec["work_dir"]), UPLOAD_MAX_PAGES)
-    out = run_document(path, spec.get("document_type", "invoice"), image=image, work_dir=Path(spec["work_dir"]))
+    # the second reading (VerifyAgent) only where there is no answer key: handwritten pages and uploads
+    second = bool(spec.get("handwritten")) or not spec.get("truth")
+    out = run_document(path, spec.get("document_type", "invoice"), image=image, work_dir=Path(spec["work_dir"]),
+                       second_reading=second)
     result: Dict[str, Any] = {"status": out["status"], "seconds": out.get("seconds"), "reason": out.get("reason")}
     parse, extract = out.get("parse") or {}, out.get("extract") or {}
     if parse:
@@ -97,9 +101,13 @@ def run_job(spec: Dict[str, Any]) -> Dict[str, Any]:
     if out["status"] == "blocked":
         result["why"] = explain(out.get("reason"), html.unescape(out.get("document_text") or ""), out.get("steps_started") or [],
                                 orchestrator().config)
+    verify = out.get("verify") or {}
+    if verify and parse:
+        result["grade"] = grade(result["docling"]["markdown"], verify.get("output") or "", extract.get("output"))
+        result["vision_text"] = (verify.get("output") or "")[:6000]
     if extract:
         result["review"] = review(spec.get("document_type", "invoice"), extract.get("output"), result.get("check"),
-                                  handwritten=bool(spec.get("handwritten")))
+                                  handwritten=bool(spec.get("handwritten")), grade=result.get("grade"))
     return result
 
 
@@ -230,6 +238,7 @@ async def submit(request: Request, sample_id: Optional[str] = Form(None), file: 
         raise HTTPException(400, "Please reload the page.")
     if file is not None and file.filename:
         spec = await _upload_spec(file, "invoice" if document_type == "invoice" else "form")
+        spec["handwritten"] = document_type == "handwritten"
     elif sample_id:
         s = samples().get(sample_id)
         if not s:

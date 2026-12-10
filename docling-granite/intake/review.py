@@ -37,13 +37,19 @@ def _is_date(v: Any) -> bool:
 
 
 def review(document_type: str, extracted: Any, check: Optional[Dict[str, Any]] = None,
-           handwritten: bool = False) -> Dict[str, Any]:
+           handwritten: bool = False, grade: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     reasons: List[str] = []
     data = extracted if isinstance(extracted, dict) else {}
     if not data:
         reasons.append("Nothing could be extracted as fields.")
     if handwritten:
-        reasons.append("Handwriting, and no answer key to check it against: a person verifies the values.")
+        reasons.append("Handwritten: every handwritten document goes to a person (policy), whatever the grade.")
+    if grade and grade.get("graded"):
+        pct = round(100 * grade["agreement"])
+        if grade["level"] != "high":
+            reasons.append(f"The two readings agree on {pct}% of the words ({len(grade['uncertain'])} places differ).")
+        if grade.get("unsupported_fields"):
+            reasons.append("Not found in what was read: " + ", ".join(f.replace("_", " ") for f in grade["unsupported_fields"]) + ".")
     if document_type != "invoice" and data and not any(v not in (None, "", [], {}) for v in data.values()):
         reasons.append("The form's fields came back empty.")
     for f in REQUIRED.get(document_type, []):

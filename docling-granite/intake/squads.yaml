@@ -2,7 +2,10 @@
 squads:
   document_intake:
     description: A document from page to JSON, with every step governed (k9x Shield, then Granite Guardian)
-    agents: [ParseAgent, ExtractAgent]
+    agents: [ParseAgent, ExtractAgent, VerifyAgent]
     flow:
       - {agent: ParseAgent, result_key: parse}
       - {agent: ExtractAgent, result_key: extract}
+      # A second, independent reading, only where there is no answer key to check against (handwritten pages,
+      # uploads). It reads the page image only (context_keys: []), not step 1's text.
+      - {agent: VerifyAgent, result_key: verify, context_keys: [], when: {key: second_reading, eq: true}}

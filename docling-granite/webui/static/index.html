@@ -97,6 +97,11 @@
     .dg-flag.ok { background: #f2fbf5; border: 1px solid #bfe6cd; color: #17673a; }
     .dg-text { white-space: pre-wrap; background: #fff; border: 1px solid var(--line-2); border-left: 4px solid var(--accent);
                border-radius: 8px; padding: 14px 16px; font-size: 16px; line-height: 1.6; color: var(--ink); max-height: 460px; overflow: auto; }
+    .dg-grade { border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; font-size: 14.5px; }
+    .dg-grade.ok { background: #f2fbf5; border: 1px solid #bfe6cd; color: #17673a; }
+    .dg-grade.warn { background: #fffaf0; border: 1px solid #f0d49b; color: #8a5a00; }
+    .dg-grade.bad { background: #fff1f1; border: 1px solid #f3b4b4; color: #8a1c1c; }
+    .dg-text mark.unc { background: #ffe9a8; color: inherit; border-bottom: 2px solid #e0a84a; cursor: help; }
     .dg-h { font-size: 18px; margin: 26px 0 10px; }
     .dg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     .dg-table th { text-align: left; font-weight: 600; color: var(--text-3); border-bottom: 2px solid var(--line-2); padding: 7px 10px; }
@@ -323,7 +328,7 @@
           <div class="dg-upload">
             <input type="file" id="file" accept=".pdf,.png,.jpg,.jpeg">
             <label class="dg-type">What is it?
-              <select id="doctype"><option value="form">Form or other document</option><option value="invoice">Invoice</option></select>
+              <select id="doctype"><option value="form">Typed form or document</option><option value="handwritten">Handwritten (letter, note or form)</option><option value="invoice">Invoice</option></select>
             </label>
             <div id="upload-limits"></div>
             <div class="note">Please don't upload real personal information. Files are deleted when the job ends.</div>
@@ -705,7 +710,27 @@
       // plain text (a letter, a handwritten sentence): no table and no labelled lines, so the text is the whole result
       var structured = isInvoice || /^\s*\|/m.test(md || "") ||
         ((md || "").match(/^[^:\n]{2,40}:\s*\S/gm) || []).length >= 3;
-      if (md && !isInvoice) h += '<h3 class="dg-h">Text Granite Docling read</h3><div class="dg-text">' + esc(md) + "</div>";
+      var gr = r.grade;
+      if (gr && gr.graded) {
+        var lvl = { high: ["ok", "High confidence"], review: ["warn", "Review suggested"], hil: ["bad", "Low confidence"] }[gr.level];
+        h += '<div class="dg-grade ' + lvl[0] + '"><b>' + Math.round(gr.agreement * 100) + "% · " + lvl[1] + "</b> — Granite Docling and " +
+          "Granite Vision read the page separately; they agree on " + gr.agreed + " of " + gr.words + " words" +
+          (gr.uncertain.length ? "; the " + gr.uncertain.length + " places they differ are marked." : ".") + "</div>";
+      }
+      if (md && !isInvoice) {
+        var shown = esc(md);
+        (gr && gr.uncertain || []).forEach(function (u) {
+          var ex = esc(u.docling); if (ex && ex.length > 0 && shown.indexOf(ex) >= 0) shown = shown.split(ex).join('<mark class="unc" title="Granite Vision read: ' + esc(u.vision || "(nothing)") + '">' + ex + "</mark>");
+        });
+        h += '<h3 class="dg-h">Text Granite Docling read</h3><div class="dg-text">' + shown + "</div>";
+      }
+      if (gr && gr.graded && gr.uncertain.length) {
+        h += '<details class="dg-read"' + (structured ? "" : " open") + '><summary>Where the two readings differ (' + gr.uncertain.length + ')</summary><table class="dg-table"><thead><tr><th>Granite Docling read</th><th>Granite Vision read</th></tr></thead><tbody>' +
+          gr.uncertain.map(function (u) { return "<tr><td>" + esc(u.docling || "—") + "</td><td>" + esc(u.vision || "—") + "</td></tr>"; }).join("") + "</tbody></table></details>";
+      }
+      var plainReview = !structured && r.review && r.review.needs_review;
+      if (plainReview) h += '<div class="dg-flag hil"><b>⚑ HIL review</b> — a person should check this before it is used.<ul>' +
+        r.review.reasons.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
       if (v && !structured) v = null;
       if (v && r.review) {
         h += r.review.needs_review

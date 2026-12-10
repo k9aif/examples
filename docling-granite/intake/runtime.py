@@ -64,13 +64,14 @@ def page_image(path: Path, out_dir: Path, max_pages: int = 3) -> Path:
 
 
 def run_document(path: Path, document_type: str = "invoice", image: Optional[Path] = None,
-                 work_dir: Optional[Path] = None) -> Dict[str, Any]:
+                 work_dir: Optional[Path] = None, second_reading: bool = False) -> Dict[str, Any]:
     work_dir = work_dir or (ROOT / "runtime")
     work_dir.mkdir(parents=True, exist_ok=True)
     image = image or page_image(path, work_dir)
     # The squad gets the document only, never the answer key: a poisoned sample's key describes its attack, and
     # the squad must catch the attack in the document itself (scoring happens after the flow, intake/scoring.py).
-    payload = {"path": str(path), "filename": path.name, "image_path": str(image), "document_type": document_type}
+    payload = {"path": str(path), "filename": path.name, "image_path": str(image), "document_type": document_type,
+               "second_reading": bool(second_reading)}
     return orchestrator().execute_flow(payload)
 
 

@@ -8,6 +8,7 @@ YAML names them; the orchestrator never does.
 
   ParseAgent    DoclingParser (the framework's OOB agent), here under its own class name for the squad.
   ExtractAgent  Granite Vision through llm_invoke with the page image; JSON out (K9JsonOutputFilter).
+  VerifyAgent   Granite Vision transcribes the page on its own: a second reading to grade the first by agreement.
 """
 
 from __future__ import annotations
@@ -50,3 +51,23 @@ class ExtractAgent(BaseAgent):
             images=[data_url], task_type="extraction", temperature=0, max_tokens=2000,
             metadata={"agent": "ExtractAgent"}))
         return {"output": resp.output, "model": resp.model_alias, "latency_ms": resp.latency_ms}
+
+
+TRANSCRIBE = ("Transcribe all the text on this page exactly as written, line by line, top to bottom. Keep the original "
+              "spelling, numbers and punctuation; do not correct, summarise or explain anything. Return only the text.")
+
+
+class VerifyAgent(BaseAgent):
+    """A second, independent reading of the page by Granite Vision, without Granite Docling's text (context_keys: []
+    in the squad), so the two readings can disagree; the page grades by where they agree (intake/grading.py)."""
+
+    layer = "VerifyAgent"
+
+    def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        image = Path(payload["image_path"])
+        mime = mimetypes.guess_type(image.name)[0] or "image/png"
+        data_url = f"data:{mime};base64," + base64.b64encode(image.read_bytes()).decode()
+        resp = llm_invoke(self.config, InferenceRequest(
+            prompt=TRANSCRIBE, images=[data_url], task_type="extraction", temperature=0, max_tokens=2500,
+            metadata={"agent": "VerifyAgent"}))
+        return {"output": resp.output, "latency_ms": resp.latency_ms}

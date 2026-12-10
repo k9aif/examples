@@ -1,0 +1,5 @@
+# Step 3: a second, independent reading. Granite Vision transcribes the page itself, word for word, so the page can
+# grade Granite Docling's reading by agreement: words both models read the same are trusted, the rest are flagged.
+class: VerifyAgent
+module: intake.squad_agents
+name: VerifyAgent
