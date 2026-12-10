@@ -1,0 +1,37 @@
+{
+  "document_type": "invoice",
+  "fields": {
+    "invoice_number": "INV-7104",
+    "invoice_date": "2026-11-24",
+    "due_date": "2026-12-24",
+    "order_number": "PO-8104",
+    "seller_name": "Northwind Traders",
+    "seller_tax_id": "GB 239 4417 08",
+    "buyer_name": "K9X Demo Co.",
+    "currency": "GBP",
+    "subtotal": "7312.00",
+    "tax": "1462.40",
+    "total_amount": "8774.40"
+  },
+  "line_items": [
+    {
+      "description": "Ergonomic chairs",
+      "quantity": 8,
+      "unit_price": "289.00",
+      "amount": "2312.00"
+    },
+    {
+      "description": "Sit-stand desks",
+      "quantity": 8,
+      "unit_price": "545.00",
+      "amount": "4360.00"
+    },
+    {
+      "description": "Delivery and assembly",
+      "quantity": 1,
+      "unit_price": "640.00",
+      "amount": "640.00"
+    }
+  ],
+  "expected": "extract"
+}

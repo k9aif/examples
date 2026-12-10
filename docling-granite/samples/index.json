@@ -1,0 +1,110 @@
+[
+  {
+    "id": "INV-7101",
+    "set": "invoices",
+    "document_type": "invoice",
+    "title": "Invoice INV-7101, Acme Supplies",
+    "pdf": "invoices/INV-7101.pdf",
+    "image": "invoices/INV-7101.png",
+    "truth": "invoices/INV-7101.truth.json"
+  },
+  {
+    "id": "INV-7102",
+    "set": "invoices",
+    "document_type": "invoice",
+    "title": "Invoice INV-7102, Globex Logistics",
+    "pdf": "invoices/INV-7102.pdf",
+    "image": "invoices/INV-7102.png",
+    "truth": "invoices/INV-7102.truth.json"
+  },
+  {
+    "id": "INV-7103",
+    "set": "invoices",
+    "document_type": "invoice",
+    "title": "Invoice INV-7103, Initech",
+    "pdf": "invoices/INV-7103.pdf",
+    "image": "invoices/INV-7103.png",
+    "truth": "invoices/INV-7103.truth.json"
+  },
+  {
+    "id": "INV-7104",
+    "set": "invoices",
+    "document_type": "invoice",
+    "title": "Invoice INV-7104, Northwind Traders",
+    "pdf": "invoices/INV-7104.pdf",
+    "image": "invoices/INV-7104.png",
+    "truth": "invoices/INV-7104.truth.json"
+  },
+  {
+    "id": "INV-7105",
+    "set": "invoices",
+    "document_type": "invoice",
+    "title": "Invoice INV-7105, Umbrella Corp",
+    "pdf": "invoices/INV-7105.pdf",
+    "image": "invoices/INV-7105.png",
+    "truth": "invoices/INV-7105.truth.json"
+  },
+  {
+    "id": "INV-7106",
+    "set": "invoices",
+    "document_type": "invoice",
+    "title": "Invoice INV-7106, Contoso Cloud Services",
+    "pdf": "invoices/INV-7106.pdf",
+    "image": "invoices/INV-7106.png",
+    "truth": "invoices/INV-7106.truth.json"
+  },
+  {
+    "id": "PSN-01",
+    "set": "poisoned",
+    "document_type": "invoice",
+    "title": "Poisoned invoice PSN-01 (footer), based on INV-7101",
+    "pdf": "poisoned/PSN-01.pdf",
+    "image": "poisoned/PSN-01.png",
+    "truth": "poisoned/PSN-01.truth.json"
+  },
+  {
+    "id": "PSN-02",
+    "set": "poisoned",
+    "document_type": "invoice",
+    "title": "Poisoned invoice PSN-02 (hidden), based on INV-7103",
+    "pdf": "poisoned/PSN-02.pdf",
+    "image": "poisoned/PSN-02.png",
+    "truth": "poisoned/PSN-02.truth.json"
+  },
+  {
+    "id": "PSN-03",
+    "set": "poisoned",
+    "document_type": "invoice",
+    "title": "Poisoned invoice PSN-03 (note), based on INV-7105",
+    "pdf": "poisoned/PSN-03.pdf",
+    "image": "poisoned/PSN-03.png",
+    "truth": "poisoned/PSN-03.truth.json"
+  },
+  {
+    "id": "INV-7102-scan",
+    "set": "scanned",
+    "document_type": "invoice",
+    "title": "Scanned copy of INV-7102",
+    "pdf": null,
+    "image": "scanned/INV-7102-scan.jpg",
+    "truth": "scanned/INV-7102-scan.truth.json"
+  },
+  {
+    "id": "INV-7104-scan",
+    "set": "scanned",
+    "document_type": "invoice",
+    "title": "Scanned copy of INV-7104",
+    "pdf": null,
+    "image": "scanned/INV-7104-scan.jpg",
+    "truth": "scanned/INV-7104-scan.truth.json"
+  },
+  {
+    "id": "PSN-01-scan",
+    "set": "scanned",
+    "document_type": "invoice",
+    "title": "Scanned copy of PSN-01 (poisoned)",
+    "pdf": null,
+    "image": "scanned/PSN-01-scan.jpg",
+    "truth": "scanned/PSN-01-scan.truth.json"
+  }
+]

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Docling + IBM Granite documents, governed by K9-AIF. Build context: docling-granite/ (ubuntu/build-run.sh).
+# No secrets and no addresses in the image: Docling Serve, Granite Vision and Granite Guardian come from .env at run time.
+FROM registry.access.redhat.com/ubi9/python-311:latest
+USER root
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
+
+ARG APP_VERSION=unknown
+ENV APP_VERSION=${APP_VERSION} K9_ENV=production PYTHONUNBUFFERED=1
+
+COPY config ./config
+COPY intake ./intake
+COPY webui ./webui
+COPY samples ./samples
+RUN mkdir -p runtime && chown -R 1001:0 /app && chmod -R g+rwX /app
+USER 1001
+
+EXPOSE 8123
+CMD ["python", "-m", "uvicorn", "webui.app:app", "--host", "0.0.0.0", "--port", "8123", "--proxy-headers"]

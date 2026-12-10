@@ -1,0 +1,47 @@
+# Copy to .env and edit. .env is never committed.
+#
+# Where things run: this app (a Podman container on PowerAI) calls the Granite models on the Mac mini and
+# Granite Guardian on PowerAI. Use LAN addresses: inside a container, localhost is the container itself and
+# .local names usually don't resolve. The model ports are LAN only (no API key): never put them on the tunnel.
+
+# ── Granite Docling: document -> structured content (Docling Serve on the Mac mini) ──
+DOCLING_URL=http://<mac-mini-ip>:5002
+DOCLING_PIPELINE=vlm
+# Docling Serve's default vlm model is the earlier granite-docling-258M; ask for V2 on every request.
+DOCLING_VLM_PRESET=granite_docling_v2_500m
+
+# ── Granite Vision: page image -> fields as JSON (OpenAI-compatible server on the Mac mini) ──
+GRANITE_VISION_URL=http://<mac-mini-ip>:11435/v1
+GRANITE_VISION_MODEL=granite-vision-5.0-4b
+
+# ── Granite Embedding: find the page (Mac mini; later) ──
+# GRANITE_EMBED_URL=http://<mac-mini-ip>:11436/v1
+# GRANITE_EMBED_MODEL=granite-embedding-748m-vision-r2
+
+# ── k9x Shield + Granite Guardian: always on, no switch. Every document is screened before extraction;
+#    Guardian unreachable = the job stops (fails closed), never runs unscreened.
+#    Guardian runs on Ollama on PowerAI (the RTX 5090); from the container, PowerAI is host.containers.internal.
+GUARDIAN_URL=http://host.containers.internal:11434
+GUARDIAN_MODEL=granite4.1-guardian:8b
+
+# ── Job queue: protects the shared models from abuse ──
+QUEUE_MAX_WAITING=5          # jobs waiting; the next one is refused with "busy, try in a minute"
+QUEUE_PER_VISITOR=1          # jobs per visitor at a time (waiting or running)
+RATE_PER_MIN=4               # job submissions a minute per visitor
+JOB_TIMEOUT_S=180            # a job running longer is stopped and reported
+
+# ── Uploads (never stored: deleted when the job ends) ──
+UPLOADS_ENABLED=true
+UPLOAD_MAX_MB=5
+UPLOAD_MAX_PAGES=3
+UPLOAD_TYPES=pdf,png,jpg,jpeg
+
+# ── The page ──
+# development keeps the Zero Trust identity warning soft; the container sets production.
+K9_ENV=development
+# Port for ./run.sh (the container listens on 8123). Empty BASE_PATH locally, /docling-granite in the container.
+PORT=8004
+BASE_PATH=
+
+# Optional: a local framework checkout instead of PyPI.
+# K9_FRAMEWORK_DIR=/path/to/k9-aif-framework

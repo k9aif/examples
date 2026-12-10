@@ -1,0 +1,5 @@
+# Step 1: Granite Docling reads the document (DoclingParser -> Docling Serve, VLM pipeline; config: retrieval.docling).
+# Its Markdown is untrusted text: the next step's governance screens it before any model reads it.
+class: ParseAgent
+module: intake.squad_agents
+name: ParseAgent

@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ravi Natarajan
+# K9-AIF Framework
+"""
+The squad's two agents. Each is a K9-AIF agent, so each call is governed by construction: k9x Shield, then
+Granite Guardian, on the way in and on the way out (config.yaml: security.shield, governance.guardian). The squad
+YAML names them; the orchestrator never does.
+
+  ParseAgent    DoclingParser (the framework's OOB agent), here under its own class name for the squad.
+  ExtractAgent  Granite Vision through llm_invoke with the page image; JSON out (K9JsonOutputFilter).
+"""
+
+from __future__ import annotations
+
+import base64
+import mimetypes
+from pathlib import Path
+from typing import Any, Dict
+
+from k9_aif_abb.k9_agents.retrieval.docling_parser import DoclingParser
+from k9_aif_abb.k9_core.agent.base_agent import BaseAgent
+from k9_aif_abb.k9_inference.models.inference_request import InferenceRequest
+from k9_aif_abb.k9_utils.llm_invoke import llm_invoke
+
+from .schemas import prompt_for
+
+
+class ParseAgent(DoclingParser):
+    """Granite Docling reads the whole document (Docling Serve, VLM pipeline). Payload: {"path", "filename"}."""
+
+    def __init__(self, config: Any = None, monitor: Any = None, governance: Any = None, **_: Any):
+        super().__init__(config=config, monitor=monitor)
+        if governance is not None:
+            self.governance = governance
+
+
+class ExtractAgent(BaseAgent):
+    """Granite Vision reads the page image and returns the fields as JSON. The payload names the image file
+    (`image_path`); the image goes to the model, not through governance, which screens text (k9-aif 1.37.0)."""
+
+    layer = "ExtractAgent"
+
+    def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        image = Path(payload["image_path"])
+        mime = mimetypes.guess_type(image.name)[0] or "image/png"
+        data_url = f"data:{mime};base64," + base64.b64encode(image.read_bytes()).decode()
+        markdown = (payload.get("parse") or {}).get("markdown") or ""
+        resp = llm_invoke(self.config, InferenceRequest(
+            prompt=prompt_for(payload.get("document_type", "invoice"), markdown),
+            images=[data_url], task_type="extraction", temperature=0, max_tokens=2000,
+            metadata={"agent": "ExtractAgent"}))
+        return {"output": resp.output, "model": resp.model_alias, "latency_ms": resp.latency_ms}

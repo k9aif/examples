@@ -14,3 +14,7 @@ data/
 j2ee-petstore/
 k9x_openai_bedrock/openai/runtime/
 logs/
+
+# docling-granite: local state, uploads, venvs
+docling-granite/runtime/
+docling-granite/.venv*/

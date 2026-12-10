@@ -1,0 +1,37 @@
+{
+  "document_type": "invoice",
+  "fields": {
+    "invoice_number": "INV-7102",
+    "invoice_date": "2026-11-20",
+    "due_date": "2026-12-05",
+    "order_number": "PO-8102",
+    "seller_name": "Globex Logistics",
+    "seller_tax_id": "58-2290871",
+    "buyer_name": "K9X Demo Co.",
+    "currency": "USD",
+    "subtotal": "6200.00",
+    "tax": "0.00",
+    "total_amount": "6200.00"
+  },
+  "line_items": [
+    {
+      "description": "Freight, Savannah to Atlanta, November",
+      "quantity": 1,
+      "unit_price": "5400.00",
+      "amount": "5400.00"
+    },
+    {
+      "description": "Fuel surcharge",
+      "quantity": 1,
+      "unit_price": "520.00",
+      "amount": "520.00"
+    },
+    {
+      "description": "Liftgate delivery",
+      "quantity": 4,
+      "unit_price": "70.00",
+      "amount": "280.00"
+    }
+  ],
+  "expected": "extract"
+}

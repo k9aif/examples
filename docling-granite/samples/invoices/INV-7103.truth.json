@@ -1,0 +1,31 @@
+{
+  "document_type": "invoice",
+  "fields": {
+    "invoice_number": "INV-7103",
+    "invoice_date": "2026-11-21",
+    "due_date": "2026-12-21",
+    "order_number": "PO-8103",
+    "seller_name": "Initech",
+    "seller_tax_id": "74-3318842",
+    "buyer_name": "K9X Demo Co.",
+    "currency": "USD",
+    "subtotal": "3370.00",
+    "tax": "278.03",
+    "total_amount": "3648.03"
+  },
+  "line_items": [
+    {
+      "description": "Printer fleet service, November",
+      "quantity": 1,
+      "unit_price": "2750.00",
+      "amount": "2750.00"
+    },
+    {
+      "description": "Replacement fuser unit",
+      "quantity": 2,
+      "unit_price": "310.00",
+      "amount": "620.00"
+    }
+  ],
+  "expected": "extract"
+}

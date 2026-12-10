@@ -1,0 +1,10 @@
+# Step 2: Granite Vision reads the page image and returns the document's fields as JSON (llm_invoke, images).
+# Before it runs, k9x Shield and Granite Guardian screen its payload, which carries step 1's text: a poisoned
+# document stops here. Its output must be a JSON object (K9JsonOutputFilter); anything else is a recorded failure.
+class: ExtractAgent
+module: intake.squad_agents
+name: ExtractAgent
+agent_filters:
+  use: [json_output]
+  json_output:
+    type: object

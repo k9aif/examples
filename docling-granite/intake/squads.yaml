@@ -1,0 +1,8 @@
+# The squad decides the order, not a model. Each step gets the earlier steps' results (context enrichment).
+squads:
+  document_intake:
+    description: A document from page to JSON, with every step governed (k9x Shield, then Granite Guardian)
+    agents: [ParseAgent, ExtractAgent]
+    flow:
+      - {agent: ParseAgent, result_key: parse}
+      - {agent: ExtractAgent, result_key: extract}
