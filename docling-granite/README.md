@@ -1,4 +1,4 @@
-# Documents with IBM Granite, governed by K9-AIF
+# Docling · Granite · Forms processing, governed by K9-AIF
 
 An invoice or form goes in; a table and JSON come out. IBM's **Granite Docling** reads the document, **Granite
 Vision** extracts its fields, and every step is governed by K9-AIF: **k9x Shield** and **Granite Guardian** read the
