@@ -119,6 +119,50 @@ def health():
     return {"status": "ok"}
 
 
+_ABOUT: Dict[str, Any] = {"at": 0.0, "data": None}
+
+
+@api.get("/api/about")
+def about():
+    """What is running, read from the running system (cached a minute): the versions, and the governance that
+    applies to every agent (from the loaded config, not a description of it), with Guardian's reachability."""
+    import importlib.metadata as md
+    import time
+    import requests
+    if _ABOUT["data"] and time.time() - _ABOUT["at"] < 60:
+        return _ABOUT["data"]
+    cfg = orchestrator().config
+    shield = ((cfg.get("security") or {}).get("shield") or {})
+    guardian = ((cfg.get("governance") or {}).get("guardian") or {})
+    g_url = ((cfg.get("ollama") or {}).get("base_url") or "").rstrip("/")
+    g_model = guardian.get("model")
+    reachable = False
+    try:
+        tags = requests.get(g_url + "/api/tags", timeout=3).json()
+        reachable = any(m.get("name") == g_model for m in tags.get("models", []))
+    except Exception:
+        reachable = False
+    docling = None
+    try:
+        base = os.environ.get("DOCLING_URL", "").split("#")[0].strip().rstrip("/")
+        docling = requests.get(base + "/version", timeout=3).json().get("docling-serve")
+    except Exception:
+        docling = None
+    data = {
+        "app": os.environ.get("APP_VERSION", "local"),
+        "k9_aif": md.version("k9-aif"),
+        "docling_serve": docling,
+        "docling_model": os.environ.get("DOCLING_VLM_PRESET", "").split("#")[0].strip(),
+        "vision_model": ((cfg.get("inference") or {}).get("llm_factory") or {}).get("models", {}).get("vision"),
+        "shield": {"on": bool(shield.get("enabled")), "ingress": (shield.get("ingress") or {}).get("checks", []),
+                   "egress": (shield.get("egress") or {}).get("checks", [])},
+        "guardian": {"on": bool(guardian.get("enabled")), "model": g_model,
+                     "on_unavailable": guardian.get("on_unavailable"), "reachable": reachable},
+    }
+    _ABOUT.update(at=time.time(), data=data)
+    return data
+
+
 @api.get("/api/samples")
 def list_samples():
     groups: Dict[str, Any] = {}
