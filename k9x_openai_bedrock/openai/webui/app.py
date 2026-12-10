@@ -516,14 +516,24 @@ async def ap_batch(request: Request):
     return JSONResponse({"run_ids": ids}, headers=_NO_STORE)
 
 
+EXAMPLES_HOME = os.environ.get("EXAMPLES_HOME", "https://k9x.ai/examples")
+
+
 class _StripBasePath:
     """examples.k9x.ai/openai/app reaches this app as /openai/app (the tunnel keeps the prefix): serve it as /app.
-    Paths without the prefix still work (/health for local checks). Lifespan events pass straight through."""
+    Under a prefix, the bare host root (examples.k9x.ai/) redirects to EXAMPLES_HOME, the examples catalog. Other
+    paths without the prefix still work (/health for local checks). Lifespan events pass straight through."""
 
     def __init__(self, inner, base: str):
         self.inner, self.base = inner, base
 
     async def __call__(self, scope, receive, send):
+        if self.base and scope["type"] == "http" and scope["path"] == "/":
+            # examples.k9x.ai/ itself: the catalog of examples is k9x.ai/examples (examples-site-design.md)
+            await send({"type": "http.response.start", "status": 302,
+                        "headers": [(b"location", EXAMPLES_HOME.encode()), (b"cache-control", b"no-cache")]})
+            await send({"type": "http.response.body", "body": b""})
+            return
         if self.base and scope["type"] in ("http", "websocket"):
             path = scope["path"]
             if path == self.base or path.startswith(self.base + "/"):
