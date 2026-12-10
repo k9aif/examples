@@ -820,7 +820,8 @@
           '</td><td><button type="button" class="btn" data-x="' + esc(r.extract) + '">Extract this page</button></td></tr>'; }).join("");
       $("fp-res").innerHTML =
         '<p><b>Eval</b> against the packet\'s ground truth: <b style="color:' + (ok ? "#1f9d55" : "#c27c0e") + '">' + d.eval.found + " of " + d.eval.of +
-        "</b> answer page" + (d.eval.of > 1 ? "s" : "") + " in the top " + k + ". Search: <b>" + d.search_ms + " ms</b> on PowerAI · with governance: " + d.seconds + " s.</p>" +
+        "</b> answer page" + (d.eval.of > 1 ? "s" : "") + " in the top " + k + ". Search: <b>" + d.search_ms + " ms</b> on PowerAI · with governance: " + d.seconds + " s" +
+        (d.seconds < 0.2 ? " (asked before: Granite Guardian's SAFE verdict for this exact text is cached; an unsafe verdict never is)" : " (k9x Shield and Granite Guardian screened the question and the answer)") + ".</p>" +
         '<table class="dg-table"><thead><tr><th>Rank</th><th>Page</th><th>What it is (ground truth)</th><th class="num">Score</th><th></th><th></th></tr></thead><tbody>' + rows + "</tbody></table>";
       [].forEach.call($("fp-res").querySelectorAll("button[data-x]"), function (b) {
         b.addEventListener("click", function () { extractPage(b.dataset.x); }); });
