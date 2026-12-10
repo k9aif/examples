@@ -11,6 +11,7 @@ and JSON, download the JSON. Runs locally with ./run.sh at /, and in the contain
 
 from __future__ import annotations
 
+import html
 import itertools
 import json
 import os
@@ -84,7 +85,8 @@ def run_job(spec: Dict[str, Any]) -> Dict[str, Any]:
     result: Dict[str, Any] = {"status": out["status"], "seconds": out.get("seconds"), "reason": out.get("reason")}
     parse, extract = out.get("parse") or {}, out.get("extract") or {}
     if parse:
-        result["docling"] = {"seconds": parse.get("seconds"), "markdown": parse.get("markdown") or ""}
+        # Docling's Markdown escapes &, < and > as HTML entities; the page escapes text itself, so unescape once here
+        result["docling"] = {"seconds": parse.get("seconds"), "markdown": html.unescape(parse.get("markdown") or "")}
     if extract:
         result["vision"] = {"ms": extract.get("latency_ms"), "json": extract.get("output")}
     truth = spec.get("truth")
@@ -93,7 +95,7 @@ def run_job(spec: Dict[str, Any]) -> Dict[str, Any]:
         if extract:
             result["check"] = score(extract.get("output"), truth)
     if out["status"] == "blocked":
-        result["why"] = explain(out.get("reason"), out.get("document_text") or "", out.get("steps_started") or [],
+        result["why"] = explain(out.get("reason"), html.unescape(out.get("document_text") or ""), out.get("steps_started") or [],
                                 orchestrator().config)
     if extract:
         result["review"] = review(spec.get("document_type", "invoice"), extract.get("output"), result.get("check"),
