@@ -33,7 +33,8 @@ class IntakeOrchestrator(BaseOrchestrator):
             # a governance decision: say where it stopped and what had been read (IntakeSquad.before_step)
             return {"status": "blocked", "reason": str(exc), "seconds": round(time.monotonic() - started, 1),
                     "steps_started": list(getattr(squad, "steps_started", [])),
-                    "document_text": getattr(squad, "document_text", "")}
+                    "document_text": getattr(squad, "document_text", ""),
+                    **dict(getattr(squad, "partial", {}))}
         except Exception as exc:                                  # recorded, never passed on as a result
             self.logger.exception("[%s] document_intake failed", self.layer)
             return {"status": "error", "reason": f"{type(exc).__name__}: {exc}",

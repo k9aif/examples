@@ -19,7 +19,7 @@ class IntakeSquad(BaseSquad):
     document_text: str
 
     def reset_trace(self) -> None:
-        self.steps_started, self.document_text = [], ""
+        self.steps_started, self.document_text, self.partial = [], "", {}
 
     def before_step(self, agent_name: str, context: Dict[str, Any]) -> None:
         if not hasattr(self, "steps_started"):
@@ -28,3 +28,5 @@ class IntakeSquad(BaseSquad):
         markdown = (context.get("parse") or {}).get("markdown")
         if markdown:
             self.document_text = markdown
+        # the steps already done, so a block at a later step can still show what they produced
+        self.partial = {k: context[k] for k in ("parse", "extract") if k in context}

@@ -16,6 +16,7 @@ from typing import Any, Dict, List
 STEP_WORDS = {
     "ParseAgent": "before Granite Docling read the document",
     "ExtractAgent": "after Granite Docling read the document, before Granite Vision saw it",
+    "VerifyAgent": "before Granite Vision's second reading",
 }
 
 
@@ -94,7 +95,9 @@ def explain(reason: str, document_text: str, steps_started: List[str],
     out: Dict[str, Any] = {
         "guard": "Granite Guardian" if guardian else "k9x Shield",
         "check": "risk judgement (a model reading the meaning)" if guardian else (m.group(1) if m else "a Shield check"),
-        "where": f"{blocked_at}'s input: {STEP_WORDS.get(blocked_at, '')}".strip(": ") if blocked_at else "",
+        "where": (f"{blocked_at}'s output: what the step produced, before it went any further" if "egress" in reason
+                  else f"{blocked_at}'s input: {STEP_WORDS.get(blocked_at, '')}".strip(": ")) if blocked_at else "",
+        "step": blocked_at, "direction": "output" if "egress" in reason else "input",
         "what": ("Granite Guardian read the text and judged it unsafe to act on. It is a model, so it catches "
                  "intent that fixed patterns miss; it answers only yes or no.") if guardian else reason,
         "signals": _diagnose(document_text) if document_text else [],
