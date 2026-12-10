@@ -640,7 +640,7 @@
     }).join("");
   }
 
-  // One table: the extracted fields; with an answer key (a sample), each next to the expected value and ✓/✗.
+  // One table: the extracted fields; with a golden record (a sample), each next to the golden value and ✓/✗.
   function fieldsTable(json, check) {
     if (!json || typeof json !== "object") return "";
     var byField = {};
@@ -661,7 +661,7 @@
       return "<tr><td>" + esc(k.replace(/_/g, " ")) + "</td><td>" + esc(f ? f.expected : "") + '</td><td class="' +
         (f && !f.match ? "miss" : "") + '">' + esc(val) + '</td><td class="' + (f && f.match ? "hit" : "") + '">' + (f ? (f.match ? "✓" : "✗") : "") + "</td></tr>";
     }).join("");
-    var head = keyed ? "<th>Field</th><th>Expected</th><th>Extracted</th><th></th>" : "<th>Field</th><th>Value</th>";
+    var head = keyed ? "<th>Field</th><th>Golden record</th><th>Extracted</th><th></th>" : "<th>Field</th><th>Value</th>";
     return '<table class="dg-table"><thead><tr>' + head + "</tr></thead><tbody>" + rows + "</tbody></table>";
   }
 
@@ -722,7 +722,7 @@
       row("5 · Grade", "no model<br><small>word-by-word agreement of the two readings, order-free</small>", "PowerAI (in the app)", "",
           gr.graded ? "<b>" + Math.round(gr.agreement * 100) + "%</b> · " + gr.agreed + " of " + gr.words + " words agree" : "not graded");
     } else if (r.check && r.check.checked) {
-      row("4 · Grade", "no model<br><small>each field against the sample's answer key</small>", "PowerAI (in the app)", "",
+      row("4 · Eval", "no model<br><small>each field against the golden record</small>", "PowerAI (in the app)", "",
           "<b>" + r.check.right + " of " + r.check.total + "</b> fields right");
     }
     if (r.review) row((gr ? "6" : "5") + " · Decide", "business rules<br><small>required fields, totals, dates; handwriting policy</small>", "PowerAI (in the app)", "",
@@ -783,7 +783,7 @@
           : '<div class="dg-flag ok"><b>✓ Straight through</b> — every business rule passed (required fields, totals add up, dates).</div>';
       }
       if (v) {
-        if (r.check && r.check.checked) h += '<p class="dg-score">Checked against the answer key: <b>' + r.check.right + " of " + r.check.total +
+        if (r.check && r.check.checked) h += '<p class="dg-score"><b>Eval</b> against the golden record: <b>' + r.check.right + " of " + r.check.total +
           "</b> fields right, <b>" + r.check.line_items.extracted + " of " + r.check.line_items.expected + "</b> line items.</p>";
         if (v.line_items && v.line_items.length) {
           h += '<h3 class="dg-h">Extracted table</h3><table class="dg-table"><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>' +
