@@ -284,6 +284,7 @@
         <li><b>IntakeOrchestrator → document_intake squad:</b> Granite Docling reads, and Granite Vision always extracts the fields. In this demo, the sample invoices come from our own sample dataset with their correct values recorded, so each extraction is checked against them. The handwritten samples and uploads have none, so Vision additionally transcribes the page on its own, without Docling's text, and the two readings, Docling's and Vision's, are compared word by word. An upload is treated like a production document: it has no recorded values, so it always gets this second reading.</li>
         <li><b>EmbeddingOrchestrator → embedding_squad</b> (Find pages): the packet is screened and indexed once; each question then ranks the pages.</li>
         <li><b>Governance:</b> every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what comes out, without the agent doing anything.</li>
+        <li><b>Agents:</b> what each of the six does, its model and when it runs: <a href="#agent-catalog" data-scroll="agent-catalog">Agent catalog</a>.</li>
       </ul>
       <svg viewBox="0 0 1060 620" role="img" aria-label="Architecture: browser, PowerAI (RTX 5090 workstation) container with queue, orchestrators and two squads; Mac mini with Granite Docling and Granite Vision; PowerAI GPU with Granite Guardian and Granite Embedding" font-family="Inter, -apple-system, sans-serif">
         <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/></marker><marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f8b8d"/></marker><marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f55a4"/></marker><marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b4fbb"/></marker><marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f9d55"/></marker><marker id="aA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e0a84a"/></marker></defs>
@@ -401,7 +402,7 @@
         <line x1="662" y1="210" x2="780" y2="276" stroke="#5b6475" stroke-width="1.5" marker-end="url(#d)"/>
         <text x="722" y="166" text-anchor="middle" font-size="10.5" fill="#5b6475">HTTP, LAN</text>
       </svg>
-      <h3 class="dg-h">Agent catalog</h3>
+      <h3 class="dg-h" id="agent-catalog" style="scroll-margin-top:96px">Agent catalog</h3>
       <p>Six agents in two squads. Each extends a K9-AIF agent class, so k9x Shield and Granite Guardian screen its input
         and output without the agent doing anything.</p>
       <table class="dg-table">
@@ -645,6 +646,13 @@
   var samples = {}, polling = null, current = null, ABOUT = null;
 
   // tabs: each has an address (#architecture), so a link can open it directly
+  // in-tab links (data-scroll): scroll to a section without changing the address, which selects the tab
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-scroll]");
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute("data-scroll"));
+    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  });
   var HASH = { find: "#find-pages", arch: "#architecture", prod: "#production" };
   var fromHash = function () { for (var k in HASH) if (location.hash === HASH[k]) return k; return "try"; };
   function showTab(name) {
