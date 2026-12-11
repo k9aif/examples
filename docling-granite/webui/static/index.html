@@ -459,7 +459,7 @@
       <ul class="dg-steps-list">
         <li><b>Job queue:</b> one job runs, at most five wait, one per visitor.</li>
         <li><b>Router:</b> every request enters here (K9EventRouter, <code>router.yaml</code>, messaging off: one process, so it calls the orchestrator directly, no Kafka).</li>
-        <li><b>IntakeOrchestrator → document_intake squad:</b> Granite Docling reads, and Granite Vision always extracts the fields. In this demo, the sample invoices come from our own sample dataset with their correct values recorded, so each extraction is checked against them. The handwritten samples and uploads have none, so Vision additionally transcribes the page on its own, without Docling's text, and the two readings, Docling's and Vision's, are compared word by word.</li>
+        <li><b>IntakeOrchestrator → document_intake squad:</b> Granite Docling reads, and Granite Vision always extracts the fields. In this demo, the sample invoices come from our own sample dataset with their correct values recorded, so each extraction is checked against them. The handwritten samples and uploads have none, so Vision additionally transcribes the page on its own, without Docling's text, and the two readings, Docling's and Vision's, are compared word by word. An upload is treated like a production document: it has no recorded values, so it always gets this second reading.</li>
         <li><b>EmbeddingOrchestrator → embedding_squad</b> (Find pages): the packet is screened and indexed once; each question then ranks the pages.</li>
         <li><b>Governance:</b> every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what comes out, without the agent doing anything.</li>
       </ul>
@@ -773,7 +773,7 @@
               <li><b>grows from production:</b> every reviewer's correction becomes a new test case</li>
             </ul>
             <b class="dg-sub">Prod (live documents, no recorded answers)</b><ul class="dg-cell-list">
-              <li><b>second reading, risk-based:</b> handwriting, poor scans, a failed rule, a value not found in what was read, high value; plus a random sample</li>
+              <li><b>second reading on every document,</b> as for an upload in this demo (to save cost, it can be limited to risky documents: handwriting, poor scans, a failed rule, high value)</li>
               <li><b>every document:</b> business rules and vendor-master links</li>
               <li><b>human review:</b> a person reviews every failure</li>
             </ul></td></tr>
