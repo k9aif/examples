@@ -24,7 +24,7 @@ What changes is where each part runs and which K9-AIF building block backs it.
 | Page and API | one container on PowerAI | ECS Fargate service behind an Application Load Balancer, 2+ tasks across availability zones |
 | Edge | Cloudflare Tunnel | CloudFront + AWS WAF (rate limits, bot control, size limits) |
 | Users and sessions | anonymous cookie, fingerprint shown | sign-in through the organisation's identity provider (Cognito or OIDC: K9-AIF `OIDCAuthenticator`); sessions in ElastiCache Redis (`RedisSessionStore`) |
-| Router | (the demo calls its orchestrators directly today; planned: `K9EventRouter` with `router.messaging: off`, all in one process) | `K9EventRouter` in the web tasks: every request enters here, `admit()` signs the identity; `router.yaml` with `messaging: on` publishes to the route's Amazon MSK (Kafka) domain topic |
+| Router | `K9EventRouter` with `router.yaml`, `messaging: off`: every request enters here, all in one process, no Kafka (k9-aif 1.38.0) | `K9EventRouter` in the web tasks: every request enters here, `admit()` signs the identity; `router.yaml` with `messaging: on` publishes to the route's Amazon MSK (Kafka) domain topic |
 | Job queue | in memory, 1 running, 5 waiting | the MSK domain topics; orchestrator workers consume them; per-user and per-tenant quotas |
 | Orchestration | in the web process | separate ECS service of orchestrator workers consuming the queue (`IntakeOrchestrator`, unchanged); scale on queue depth |
 | Uploaded documents | job folder, deleted after the job | S3 bucket, SSE-KMS, lifecycle rule deletes after 1 day; documents travel as S3 links (`S3ObjectStorageAdapter`, large-event links) |

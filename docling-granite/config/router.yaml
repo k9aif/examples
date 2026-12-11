@@ -1,0 +1,9 @@
+# The Router's routes (k9-aif 1.38.0, router.messaging). Everything in this app runs in one process, so the Router
+# calls the orchestrator a route names directly: no Kafka. In production with separate services, set messaging: on
+# and give each route a topic (production-design.md).
+router:
+  messaging: off
+  routes:
+    docling.intake:       IntakeOrchestrator      # Try it: a document through document_intake
+    docling.packet.index: EmbeddingOrchestrator   # Find pages: read, screen and index the packet (once)
+    docling.pages.find:   EmbeddingOrchestrator   # Find pages: one question

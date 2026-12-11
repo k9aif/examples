@@ -1,7 +1,7 @@
 # Docling + IBM Granite document example, built on K9-AIF.
 # k9-aif extras: docling (DoclingParser's client), openai (OpenAILLM, the OpenAI-compatible API Granite Vision is
 # served behind), server (the page).
-k9-aif[docling,openai,server]>=1.37.0
+k9-aif[docling,openai,server]>=1.38.0
 python-multipart>=0.0.18       # uploads
 pypdfium2>=4.30                # a PDF page -> the image Granite Vision reads
 pillow>=10.0                   # images; also samples/generate.py (scanned copies)

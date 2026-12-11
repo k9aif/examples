@@ -71,3 +71,7 @@ governance:
 filters:
   enabled: true
   chain: [json_output]
+
+# Router -> Orchestrator routes, messaging off (k9-aif 1.38.0): see router.yaml
+router:
+  file: config/router.yaml

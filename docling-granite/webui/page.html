@@ -241,8 +241,9 @@
     <div id="tab-arch" class="dg-arch" hidden>
       <div class="dg-versions" id="versions">Versions: loading…</div>
       <h2>Workflow: the K9-AIF framework and its components</h2>
-      <p>The page puts each job in a queue (one runs, at most five wait, one per visitor). The job goes to the
-        <b>IntakeOrchestrator</b>, which knows only its squad. The <b>document_intake</b> squad runs up to three agents in
+      <p>The page puts each job in a queue (one runs, at most five wait, one per visitor). Every request enters through the
+        <b>Router</b> (K9EventRouter, <code>router.yaml</code>, messaging off: everything runs in one process, so the Router calls
+        the orchestrator directly, no Kafka). A job goes to the <b>IntakeOrchestrator</b>, which knows only its squad. The <b>document_intake</b> squad runs up to three agents in
         order: Granite Docling reads, Granite Vision extracts, and where there is no ground truth (handwriting, uploads)
         Granite Vision reads the page a second time so the two readings can be graded. On the Find pages tab, the
         <b>EmbeddingOrchestrator</b> runs the <b>embedding_squad</b>: once, Granite Docling reads each page of a 40-page
@@ -259,7 +260,7 @@
         <text x="210" y="58" font-size="14" font-weight="700" fill="#2f55a4">App built on the K9-AIF framework</text>
         <rect x="210" y="76" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
         <text x="450" y="104" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">Job queue</tspan> · 1 running, ≤ 5 waiting, 1 per visitor</text>
-        <rect x="210" y="136" width="480" height="44" rx="8" fill="#fff" stroke="#2f55a4" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <rect x="210" y="136" width="480" height="44" rx="8" fill="#fff" stroke="#2f55a4" stroke-width="1.8"/>
         <text x="450" y="163" text-anchor="middle" font-size="13.5" fill="#1d2330"><tspan font-weight="700" fill="#2f55a4">Router</tspan> · K9EventRouter · router.yaml, messaging: off</text>
         <rect x="210" y="196" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
         <text x="450" y="224" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">IntakeOrchestrator</tspan> · <tspan font-weight="600">EmbeddingOrchestrator</tspan></text>
@@ -534,7 +535,7 @@
           <tr><td>Page and API</td><td>one container on PowerAI</td><td>ECS Fargate behind an Application Load Balancer, 2+ tasks</td></tr>
           <tr><td>Edge</td><td>Cloudflare Tunnel</td><td>CloudFront + AWS WAF (rate limits, bot control, size limits)</td></tr>
           <tr><td>Users</td><td>anonymous session</td><td>sign-in through the organisation's identity provider (K9-AIF OIDCAuthenticator); sessions in Redis</td></tr>
-          <tr><td>Router</td><td>(planned for the demo: K9EventRouter, router.messaging: off, all in one process)</td><td>K9EventRouter in the web tasks: <code>admit()</code> signs the identity; <code>router.messaging: on</code> publishes each request to its Amazon MSK (Kafka) domain topic</td></tr>
+          <tr><td>Router</td><td>K9EventRouter, <code>router.yaml</code> with messaging: off: every request enters here, all in one process, no Kafka</td><td>K9EventRouter in the web tasks: <code>admit()</code> signs the identity; <code>router.messaging: on</code> publishes each request to its Amazon MSK (Kafka) domain topic</td></tr>
           <tr><td>Job queue</td><td>in memory, 1 running, 5 waiting</td><td>the MSK topics themselves; orchestrator workers consume them; quotas per user and per tenant</td></tr>
           <tr><td>Orchestration</td><td>inside the web process</td><td>separate workers running IntakeOrchestrator, unchanged; scale on queue depth</td></tr>
           <tr><td>Granite models</td><td>Mac mini (Docling, Vision), RTX 5090 (Guardian, Embedding)</td><td>vLLM GPU pools, one per model, so a burst of documents can't starve Guardian</td></tr>
