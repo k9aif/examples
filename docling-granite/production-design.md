@@ -34,6 +34,7 @@ What changes is where each part runs and which K9-AIF building block backs it.
 | Guardian model | Granite Guardian 8B on Ollama | Granite Guardian on vLLM GPU pods (or another guardian model the organisation runs); fail closed |
 | Human review | red "HIL review" flag | `RequiresHIL` from a rules step (K9-AIF `K9RulesAgent`); the orchestrator publishes the K9X HIL task (`k9x.hil.task/v1`, S3 document attached) to MSK topic `hil.requests.<queue>`; the decision returns on `hil.replies.*` through the Router |
 | Paused HIL flows | (none: the demo only flags) | Amazon RDS PostgreSQL, `hil_pending` (`RoutingStateStore` on `PostgresDatabaseStorage`), shared by the orchestrators (write when a flow pauses) and the Router (finds and claims it by `correlation_id` when the decision arrives); not Redis: a review can wait days |
+| Quality checks | sample invoices checked against their recorded correct values; a second reading for handwritten samples and uploads | no recorded answers for live documents: the second reading is risk-based (handwriting, poor scans, a failed rule, a value not found in what was read, high value) plus a random sample; business rules and vendor-master links on every document; a person reviews every failure, and their corrections become new test cases; the test set is re-run before every release |
 | Secrets | `.env` | AWS Secrets Manager (`AwsSecretAdapter`) |
 | Monitoring | logs | CloudWatch (`CloudWatchMonitor`), OpenTelemetry traces per job (`OTelMonitor`) |
 

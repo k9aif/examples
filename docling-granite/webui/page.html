@@ -580,6 +580,7 @@
           <tr><td>Orchestration</td><td>inside the web process</td><td>separate workers running IntakeOrchestrator, unchanged; scale on queue depth</td></tr>
           <tr><td>Granite models</td><td>Mac mini (Docling, Vision), PowerAI (Guardian, Embedding)</td><td>vLLM GPU pools, one per model, so a burst of documents can't starve Guardian</td></tr>
           <tr><td>Human review</td><td>a red "HIL review" flag</td><td>a rules step raises RequiresHIL; the orchestrator publishes the review to MSK topic <code>hil.requests.&lt;queue&gt;</code> (K9X HIL task, <code>k9x.hil.task/v1</code>, document attached); the decision returns on <code>hil.replies.*</code> through the Router</td></tr>
+          <tr><td>Quality checks</td><td>sample invoices checked against their recorded correct values; a second reading for handwritten samples and uploads</td><td>no recorded answers for live documents: the second reading is risk-based (handwriting, poor scans, a failed rule, a value not found in what was read, high value) plus a random sample; business rules and vendor-master links on every document; a person reviews every failure, and their corrections become new test cases; the test set is re-run before every release</td></tr>
           <tr><td>Secrets and monitoring</td><td>.env, logs</td><td>AWS Secrets Manager; CloudWatch and OpenTelemetry traces per job</td></tr>
         </tbody>
       </table>
