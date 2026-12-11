@@ -484,7 +484,7 @@
         <path d="M446 497 C 620 497, 700 455, 778 455" fill="none" stroke="#1f9d55" stroke-width="2" marker-end="url(#aG)"/>
       </svg>
       <h3 class="dg-h">Deployment: where it runs</h3>
-      <svg viewBox="0 0 1060 400" role="img" aria-label="Deployment: your browser reaches examples.k9x.ai through Cloudflare; a tunnel reaches PowerAI, which runs the app container and Granite Guardian; the app calls the Mac mini over the home network for Granite Docling and Granite Vision" font-family="Inter, -apple-system, sans-serif">
+      <svg viewBox="0 0 1060 480" role="img" aria-label="Deployment: your browser reaches examples.k9x.ai through Cloudflare; a tunnel reaches PowerAI (NVIDIA RTX 5090), which runs the app container, Granite Guardian and Granite Embedding; the app calls the Mac mini over the home network for Granite Docling and Granite Vision" font-family="Inter, -apple-system, sans-serif">
         <defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/></marker></defs>
         <!-- a node is a box with a 3D edge, as in a UML deployment diagram -->
         <g><path d="M30 150 l12 -12 h140 v86 l-12 12" fill="#e8edf5" stroke="#5b6475"/><rect x="30" y="150" width="140" height="86" fill="#f6f8fb" stroke="#5b6475"/>
@@ -495,14 +495,14 @@
           <text x="290" y="200" text-anchor="middle" font-size="11.5" fill="#5b6475">examples.k9x.ai</text></g>
         <line x1="170" y1="190" x2="226" y2="190" stroke="#5b6475" stroke-width="1.5" marker-end="url(#d)"/>
         <text x="198" y="182" text-anchor="middle" font-size="10.5" fill="#5b6475">HTTPS</text>
-        <rect x="380" y="28" width="660" height="350" rx="14" fill="none" stroke="#9aa6b8" stroke-dasharray="6 5"/>
+        <rect x="380" y="28" width="660" height="440" rx="14" fill="none" stroke="#9aa6b8" stroke-dasharray="6 5"/>
         <text x="396" y="50" font-size="12.5" font-weight="700" fill="#5b6475">Home network · the model servers answer here only</text>
         <line x1="352" y1="190" x2="410" y2="190" stroke="#5b6475" stroke-width="1.5" marker-end="url(#d)"/>
         <text x="381" y="182" text-anchor="middle" font-size="10.5" fill="#5b6475">tunnel</text>
         <!-- PowerAI -->
-        <g><path d="M412 76 l14 -14 h268 v280 l-14 14" fill="#e8edf5" stroke="#2f55a4"/><rect x="412" y="76" width="268" height="280" fill="#fff" stroke="#2f55a4" stroke-width="1.6"/>
+        <g><path d="M412 76 l14 -14 h268 v370 l-14 14" fill="#e8edf5" stroke="#2f55a4"/><rect x="412" y="76" width="268" height="370" fill="#fff" stroke="#2f55a4" stroke-width="1.6"/>
           <text x="430" y="100" font-size="14.5" font-weight="700" fill="#2f55a4">PowerAI</text>
-          <text x="430" y="118" font-size="12" fill="#5b6475">PowerSpec-AI90 · Ryzen 9 · 64 GB · Ubuntu</text>
+          <text x="430" y="118" font-size="12" fill="#5b6475">NVIDIA RTX 5090 · Ryzen 9 · 64 GB</text>
           <rect x="430" y="134" width="232" height="112" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
           <text x="444" y="155" font-size="12.5" font-weight="700" fill="#1d2330">Podman container · :8123</text>
           <text x="444" y="176" font-size="12" fill="#1d2330">the page and job queue</text>
@@ -512,7 +512,12 @@
           <rect x="430" y="262" width="232" height="76" rx="8" fill="#fff4e5" stroke="#e0a84a"/>
           <text x="444" y="283" font-size="12.5" font-weight="700" fill="#1d2330">Ollama · :11434</text>
           <text x="444" y="302" font-size="12" fill="#1d2330">Granite Guardian 8B</text>
-          <text x="444" y="321" font-size="12" fill="#5b6475">NVIDIA RTX 5090 · 32 GB</text></g>
+          <text x="444" y="321" font-size="12" fill="#5b6475">on the RTX 5090 (32 GB)</text>
+          <rect x="430" y="352" width="232" height="76" rx="8" fill="#f6f8fb" stroke="#1f9d55" stroke-width="1.6"/>
+          <text x="444" y="373" font-size="12.5" font-weight="700" fill="#1d2330">Podman container · :11436</text>
+          <text x="444" y="392" font-size="12" fill="#1d2330">Granite Embedding 748M Vision R2</text>
+          <text x="444" y="411" font-size="12" fill="#5b6475">on the RTX 5090, capped at 10%</text></g>
+        <path d="M662 236 C 700 260, 700 380, 664 390" fill="none" stroke="#1f9d55" stroke-width="1.5" marker-end="url(#d)"/>
         <line x1="546" y1="246" x2="546" y2="260" stroke="#e0a84a" stroke-width="1.5" marker-end="url(#d)"/>
         <!-- Mac mini -->
         <g><path d="M764 96 l14 -14 h248 v240 l-14 14" fill="#e8edf5" stroke="#1d2330"/><rect x="764" y="96" width="248" height="240" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
