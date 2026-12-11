@@ -1,0 +1,5 @@
+# Embedding squad, index step 1: Granite Docling reads every page of the packet, so k9x Shield and Granite Guardian
+# can screen its text before Granite Embedding indexes the page images.
+class: ReadPagesAgent
+module: intake.squad_agents
+name: ReadPagesAgent

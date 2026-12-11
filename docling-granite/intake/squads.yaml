@@ -10,8 +10,13 @@ squads:
       # uploads). It reads the page image only (context_keys: []), not step 1's text.
       - {agent: VerifyAgent, result_key: verify, context_keys: [], when: {key: second_reading, eq: true}}
 
-  page_search:
-    description: Find the pages of a packet that answer a question (Granite Embedding), governed like every step
-    agents: [FindPagesAgent]
+  embedding_squad:
+    description: Granite Embedding over a packet, every step governed. Index (action index) reads and screens each
+      page before Granite Embedding sees it; search (action search) answers one question.
+    agents: [ReadPagesAgent, IndexPagesAgent, FindPagesAgent]
     flow:
-      - {agent: FindPagesAgent, result_key: find}
+      # Granite Docling reads every page; its text is screened (k9x Shield, Granite Guardian) on the way out and
+      # again before the next step, so Granite Embedding indexes only pages whose text passed.
+      - {agent: ReadPagesAgent, result_key: read, when: {key: action, eq: index}}
+      - {agent: IndexPagesAgent, result_key: index, when: {key: action, eq: index}}
+      - {agent: FindPagesAgent, result_key: find, when: {key: action, eq: search}}

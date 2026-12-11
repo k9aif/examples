@@ -1,0 +1,5 @@
+# Embedding squad, index step 2: Granite Embedding 748M Vision R2 indexes the page images. Its input (the pages'
+# text from step 1) has passed k9x Shield and Granite Guardian; a refusal stops the flow and nothing is indexed.
+class: IndexPagesAgent
+module: intake.squad_agents
+name: IndexPagesAgent

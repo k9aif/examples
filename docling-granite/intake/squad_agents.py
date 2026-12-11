@@ -76,7 +76,7 @@ class VerifyAgent(BaseAgent):
 class FindPagesAgent(BaseAgent):
     """Ranks the pages of an indexed packet for a question (Granite Embedding 748M Vision R2, through the app's
     GraniteEmbeddingService on K9-AIF's BaseEmbeddingService contract). Only the question is embedded here; the
-    pages were indexed once (intake/runtime.py: ensure_packet_index)."""
+    pages were indexed once, read and screened first (embedding_squad, action index)."""
 
     layer = "FindPagesAgent"
 
@@ -85,3 +85,41 @@ class FindPagesAgent(BaseAgent):
         found = GraniteEmbeddingService(self.config).search(payload["collection"], payload["question"],
                                                             int(payload.get("top_k") or 5))
         return {"results": found["results"], "pages": found["pages"], "ms": found["ms"]}
+
+
+class ReadPagesAgent(DoclingParser):
+    """Granite Docling reads every page of a packet (payload ``page_images``: one image path per page), one page at
+    a time, and returns each page's text. Its output is screened by governance like any agent's."""
+
+    layer = "ReadPagesAgent"
+
+    def __init__(self, config: Any = None, monitor: Any = None, governance: Any = None, **_: Any):
+        super().__init__(config=config, monitor=monitor)
+        if governance is not None:
+            self.governance = governance
+
+    def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        pages, seconds = [], 0.0
+        for n, image in enumerate(payload["page_images"], start=1):
+            out = super().execute({"path": image, "filename": Path(image).name})
+            if out.get("status") != "ok":
+                raise RuntimeError(f"Granite Docling could not read page {n}: {out.get('error')}")
+            pages.append({"page": n, "text": out.get("markdown", "")})
+            seconds += float(out.get("seconds") or 0)
+        return {"pages": pages, "seconds": round(seconds, 1)}
+
+
+class IndexPagesAgent(BaseAgent):
+    """Granite Embedding indexes the packet's page images under a collection name. Runs only after ReadPagesAgent:
+    its input carries every page's text, which governance screens before this step starts."""
+
+    layer = "IndexPagesAgent"
+
+    def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        from .page_index import GraniteEmbeddingService
+        read = payload.get("read") or {}
+        if len(read.get("pages") or []) != len(payload["page_images"]):
+            raise RuntimeError("IndexPagesAgent: not every page was read and screened first")
+        done = GraniteEmbeddingService(self.config).index_pages(payload["collection"],
+                                                                [Path(p) for p in payload["page_images"]])
+        return {"pages": done["pages"], "ms": done["ms"]}

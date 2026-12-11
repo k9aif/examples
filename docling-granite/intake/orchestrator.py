@@ -43,17 +43,23 @@ class IntakeOrchestrator(BaseOrchestrator):
         return {"status": "completed", "seconds": round(time.monotonic() - started, 1), **out}
 
 
-class PageSearchOrchestrator(BaseOrchestrator):
-    """Runs the page_search squad: one question against an indexed packet. Knows only its squad (K9-DEC-002)."""
+class EmbeddingOrchestrator(BaseOrchestrator):
+    """Runs embedding_squad: index a packet (Granite Docling reads each page, k9x Shield and Granite Guardian screen
+    the text, Granite Embedding indexes the screened pages) or answer a question against it (payload ``action``:
+    index | search). Knows only its squad (K9-DEC-002)."""
 
-    layer = "PageSearchOrchestrator"
+    layer = "EmbeddingOrchestrator"
+    SQUAD = "embedding_squad"
 
     def execute_flow(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         started = time.monotonic()
-        squad = self.squads.load_one(SQUADS_YAML, "page_search")
+        squad = self.squads.load_one(SQUADS_YAML, self.SQUAD)
+        if hasattr(squad, "reset_trace"):
+            squad.reset_trace()
         try:
             results = self.execute_squads([squad], payload)
-        except PermissionError as exc:                            # a governance decision
-            return {"status": "blocked", "reason": str(exc), "seconds": round(time.monotonic() - started, 2)}
-        out = results.get("page_search") or {}
+        except PermissionError as exc:                            # a governance decision: nothing indexed or answered
+            return {"status": "blocked", "reason": str(exc), "seconds": round(time.monotonic() - started, 2),
+                    "steps_started": list(getattr(squad, "steps_started", []))}
+        out = results.get(self.SQUAD) or {}
         return {"status": "completed", "seconds": round(time.monotonic() - started, 2), **out}

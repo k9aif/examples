@@ -232,8 +232,9 @@
         (multi-vector late interaction, 128 dimensions per token, 144 to 720 visual tokens a page).
         <sup>2</sup> Measured in this demo, December 2026 (PowerAI, NVIDIA RTX 5090).
         <sup>3</sup> Estimate, worked out from the model card's numbers; not measured separately.</p>
-      <p class="fp-note" style="margin-top:16px">Fictional packet, built for this demo. Each question goes through a
-        governed K9-AIF agent (FindPagesAgent): k9x Shield and Granite Guardian screen the question and the answer.
+      <p class="fp-note" style="margin-top:16px">Fictional packet, built for this demo. Before indexing, Granite Docling read every page and k9x Shield and
+        Granite Guardian screened the text (ReadPagesAgent, IndexPagesAgent). Each question goes through FindPagesAgent:
+        k9x Shield and Granite Guardian screen the question and the answer.
         The questions describe what the page shows ("a purchase order form"), its title, layout and fields, which is what a visual retriever matches.</p>
     </div>
 
@@ -244,8 +245,9 @@
         <b>IntakeOrchestrator</b>, which knows only its squad. The <b>document_intake</b> squad runs up to three agents in
         order: Granite Docling reads, Granite Vision extracts, and where there is no ground truth (handwriting, uploads)
         Granite Vision reads the page a second time so the two readings can be graded. On the Find pages tab, the
-        <b>PageSearchOrchestrator</b> runs the <b>page_search</b> squad: Granite Embedding ranks the pages of a 40-page
-        packet. Every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what
+        <b>EmbeddingOrchestrator</b> runs the <b>embedding_squad</b>: once, Granite Docling reads each page of a 40-page
+        packet and k9x Shield and Granite Guardian screen the text before Granite Embedding indexes it; then each question
+        ranks the pages. Every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what
         comes out, without the agent doing anything.</p>
       <svg viewBox="0 0 1060 620" role="img" aria-label="Architecture: browser, PowerAI container with queue, orchestrators and two squads; Mac mini with Granite Docling and Granite Vision; PowerAI GPU with Granite Guardian and Granite Embedding" font-family="Inter, -apple-system, sans-serif">
         <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/></marker><marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f8b8d"/></marker><marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f55a4"/></marker><marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b4fbb"/></marker><marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f9d55"/></marker><marker id="aA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e0a84a"/></marker></defs>
@@ -260,7 +262,7 @@
         <rect x="210" y="136" width="480" height="44" rx="8" fill="#fff" stroke="#2f55a4" stroke-width="1.6" stroke-dasharray="6 4"/>
         <text x="450" y="163" text-anchor="middle" font-size="13.5" fill="#1d2330"><tspan font-weight="700" fill="#2f55a4">Router</tspan> · K9EventRouter · router.yaml, messaging: off <tspan font-size="11.5" fill="#5b6475">(planned, k9-aif 1.38.0)</tspan></text>
         <rect x="210" y="196" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
-        <text x="450" y="224" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">IntakeOrchestrator</tspan> · <tspan font-weight="600">PageSearchOrchestrator</tspan></text>
+        <text x="450" y="224" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">IntakeOrchestrator</tspan> · <tspan font-weight="600">EmbeddingOrchestrator</tspan></text>
         <rect x="210" y="256" width="480" height="236" rx="10" fill="#fbfcfe" stroke="#c9d1de" stroke-dasharray="5 4"/>
         <text x="226" y="280" font-size="13" font-weight="700" fill="#5b6475">squad document_intake (YAML, BaseSquad)</text>
         <rect x="226" y="294" width="448" height="34" rx="6" fill="#fff4e5" stroke="#e0a84a"/>
@@ -282,7 +284,7 @@
         <text x="450" y="446" text-anchor="middle" font-size="12.5" fill="#5b6475">K9JsonOutputFilter: the output must be a JSON object, or the step fails</text>
         <text x="450" y="468" text-anchor="middle" font-size="12.5" fill="#5b6475">K9 Model Router: an image needs a model marked "vision"</text>
         <rect x="210" y="506" width="480" height="78" rx="10" fill="#fbfcfe" stroke="#c9d1de" stroke-dasharray="5 4"/>
-        <text x="226" y="529" font-size="13" font-weight="700" fill="#5b6475">squad page_search (Find pages tab)</text>
+        <text x="226" y="529" font-size="13" font-weight="700" fill="#5b6475">squad embedding_squad (Find pages tab)</text>
         <rect x="226" y="540" width="220" height="34" rx="6" fill="#fff" stroke="#1f9d55" stroke-width="2"/>
         <text x="336" y="562" text-anchor="middle" font-size="13" font-weight="600" fill="#1d2330">FindPagesAgent</text>
         <text x="566" y="554" text-anchor="middle" font-size="11.5" fill="#5b6475">GraniteEmbeddingService</text>
@@ -367,7 +369,7 @@
         <thead><tr><th>Piece</th><th>What it does here</th></tr></thead>
         <tbody>
           <tr><td>BaseOrchestrator</td><td>IntakeOrchestrator runs the squad and records the outcome: completed, blocked (a governance decision) or error</td></tr>
-          <tr><td>BaseSquad + squad YAML</td><td>document_intake: ParseAgent, ExtractAgent, then VerifyAgent (only without ground truth: <code>when</code> in the YAML); page_search: FindPagesAgent</td></tr>
+          <tr><td>BaseSquad + squad YAML</td><td>document_intake: ParseAgent, ExtractAgent, then VerifyAgent (only without ground truth: <code>when</code> in the YAML); embedding_squad: ReadPagesAgent → IndexPagesAgent (index, once), FindPagesAgent (each question)</td></tr>
           <tr><td>DoclingParser (OOB agent)</td><td>Sends the document to Docling Serve, VLM pipeline, Granite Docling V2 2B</td></tr>
           <tr><td>llm_invoke + K9 Model Router</td><td>The one path to a model; a request with images goes only to a model marked vision (k9-aif 1.37.0)</td></tr>
           <tr><td>ShieldGovernance (k9x Shield)</td><td>InputSizeCheck, PromptInjectionCheck, PaymentDiversionCheck on every agent's input; SemanticDriftCheck on output</td></tr>
@@ -377,28 +379,30 @@
         </tbody>
       </table>
       <h3 class="dg-h">Flow in detail: OCR + NLP</h3>
-      <p>Which part does what, on the sample <b>Invoice INV-7101, Acme Supplies</b>. OCR turns pixels into text;
-        NLP decides what the text means. Pure OCR gives "Total due" and "$963.00" as two strings: pairing them,
-        and naming the pair <code>total_amount</code>, is the NLP part.</p>
-      <p class="fp-note" style="margin:4px 0 0"><b>OCR</b>: pixels into text. <b>NLP</b>: what the text means. <b>Check</b>: code that verifies, nothing to understand.
-        An agent that needs a model reaches it only through <code>llm_invoke</code> (or the embedding contract); some NLP needs no model at all.</p>
+      <p>Which part does what, on the sample <b>Invoice INV-7101, Acme Supplies</b>. Pure OCR gives "Total due" and "$963.00"
+        as two strings: pairing them and naming the pair <code>total_amount</code> is information extraction, the NLP part.</p>
+      <p class="fp-note" style="margin:4px 0 0"><b>OCR</b> turns pixels into text. <b>NLP</b>, as a component of this use case, works
+        on what the documents say: <b>classification</b> (which pages are which) and <b>information extraction</b> (which value
+        is which field, NER), later normalization, entity linking and relation extraction. With a vision-language model the
+        line blurs: Granite Vision reads the image and extracts the fields in one pass. The <b>application</b> checks the result
+        and decides. Security is not NLP: it is the framework's, around every component (below).</p>
       <table class="dg-table">
-        <thead><tr><th>Task</th><th>Done by</th><th>Calls</th><th>Kind</th><th>Notes (on INV-7101 unless said)</th></tr></thead>
+        <thead><tr><th>Component</th><th>Task</th><th>Agent</th><th>Model</th><th>On INV-7101 unless said</th></tr></thead>
         <tbody>
-          <tr><td>Find the pages</td><td>FindPagesAgent</td><td>Granite Embedding 748M Vision R2 (embedding contract)</td><td><b class="kind">NLP</b></td><td>fax packet: page 22 <i>is</i> an invoice; the cover letter only mentions invoices</td></tr>
-          <tr><td>Read the page</td><td>ParseAgent</td><td>Granite Docling V2 2B (Docling Serve)</td><td><b class="kind">OCR</b></td><td>pixels → text in reading order and the line-item table: "Total due" and "$963.00" in one row</td></tr>
-          <tr><td>Screen for patterns</td><td>k9x Shield, around every agent</td><td>no model: pattern checks in code</td><td><b class="kind">NLP, no model</b></td><td>phrases that steer a payment or instruct a model; none on INV-7101; PSN-01 stops here</td></tr>
-          <tr><td>Judge the meaning</td><td>Granite Guardian, around every agent</td><td>Granite Guardian 8B</td><td><b class="kind">NLP</b></td><td>is this text safe to act on? every agent's input and output, fail closed</td></tr>
-          <tr><td>Name the values (NER)</td><td>ExtractAgent</td><td>Granite Vision 5.0 4B, through <code>llm_invoke</code></td><td><b class="kind">OCR + NLP</b></td><td>reads the page image and maps it to the schema in one step: "Total due $963.00" → <code>total_amount: 963.00</code>, "Tax ID: 31-4455120" → <code>seller_tax_id</code>, the table → 3 line items</td></tr>
-          <tr><td>Check the shape</td><td>K9JsonOutputFilter, on ExtractAgent's output</td><td>no model</td><td><b class="kind">check</b></td><td>the answer must be a JSON object, or the step fails</td></tr>
-          <tr><td>Eval</td><td>the app, after the flow</td><td>no model</td><td><b class="kind">check</b></td><td>11 of 11 fields equal the sample's ground truth</td></tr>
-          <tr><td>Decide</td><td>business rules</td><td>no model</td><td><b class="kind">check</b></td><td>312.00 + 324.00 + 264.00 = 900.00; 900.00 + 63.00 = 963.00 → straight through</td></tr>
-          <tr class="planned"><td>Normalize</td><td>after ExtractAgent</td><td>no model: Pydantic types</td><td><b class="kind">NLP, no model</b></td><td><i>planned</i>: "Nov 18, 2026" and "2026-11-18" → one date; money → amount + currency</td></tr>
-          <tr class="planned"><td>Link to what is known</td><td>the orchestrator, through <code>BaseDataAdapter</code></td><td>no model: vendor master lookup</td><td><b class="kind">NLP, no model</b></td><td><i>planned</i>: is the vendor, the PO, the bank account on file? stops PSN-03</td></tr>
-          <tr class="planned"><td>Connect the documents</td><td>an agent</td><td>a Granite text model, through <code>llm_invoke</code></td><td><b class="kind">NLP</b></td><td><i>planned</i>: credit memo CM-3307 reduces INV-7102; PO ↔ packing slip ↔ invoice</td></tr>
-          <tr class="planned"><td>Read free text</td><td>an agent</td><td>a Granite text model, through <code>llm_invoke</code></td><td><b class="kind">NLP</b></td><td><i>planned</i>: what a letter asks for; a contract clause's obligation</td></tr>
+          <tr><td><b class="kind">OCR</b></td><td>Read the page</td><td>ParseAgent</td><td>Granite Docling V2 2B</td><td>pixels → text in reading order and the line-item table: "Total due" and "$963.00" in one row</td></tr>
+          <tr><td><b class="kind">NLP</b></td><td>Classify the pages (classification)</td><td>FindPagesAgent</td><td>Granite Embedding 748M Vision R2</td><td>which pages are invoices? the question and each page image become vectors in one space; the closest pages answer. Page 22 <i>is</i> an invoice; the cover letter only mentions invoices</td></tr>
+          <tr><td><b class="kind">NLP</b></td><td>Extract the fields (information extraction, NER)</td><td>ExtractAgent</td><td>Granite Vision 5.0 4B</td><td>"Total due $963.00" → <code>total_amount: 963.00</code>; "Tax ID: 31-4455120" → <code>seller_tax_id</code>; the table → 3 line items. Vision also reads the page image, so it does part of OCR's job in the same step</td></tr>
+          <tr class="planned"><td><b class="kind">NLP</b></td><td>Normalize</td><td>(planned)</td><td>no model: Pydantic types</td><td>"Nov 18, 2026" and "2026-11-18" → one date; money → amount + currency</td></tr>
+          <tr class="planned"><td><b class="kind">NLP</b></td><td>Link to what is known (entity linking)</td><td>(planned)</td><td>no model: vendor master lookup</td><td>is the vendor, the PO, the bank account on file? stops PSN-03</td></tr>
+          <tr class="planned"><td><b class="kind">NLP</b></td><td>Connect the documents (relation extraction)</td><td>(planned)</td><td>a Granite text model</td><td>credit memo CM-3307 reduces INV-7102; PO ↔ packing slip ↔ invoice</td></tr>
+          <tr class="planned"><td><b class="kind">NLP</b></td><td>Read free text</td><td>(planned)</td><td>a Granite text model</td><td>what a letter asks for; a contract clause's obligation</td></tr>
+          <tr><td><b class="kind">Application</b></td><td>Eval</td><td>after the flow</td><td>no model</td><td>11 of 11 fields equal the sample's ground truth</td></tr>
+          <tr><td><b class="kind">Application</b></td><td>Decide</td><td>business rules</td><td>no model</td><td>312.00 + 324.00 + 264.00 = 900.00; 900.00 + 63.00 = 963.00 → straight through</td></tr>
         </tbody>
       </table>
+      <p class="fp-note" style="margin-top:10px"><b>Around every component, from the framework:</b> k9x Shield (pattern checks) and
+        Granite Guardian (a model judging meaning) screen each agent's input and output, fail closed; K9JsonOutputFilter
+        checks the shape of ExtractAgent's answer. They protect the use case; they are not part of its NLP.</p>
       <p style="margin-top:14px"><b>For complex forms, NER is a must.</b> An invoice has a few familiar labels. A complex form has
         dozens of fields, labels that differ from one version to the next, values in boxes, checkboxes and repeated
         sections. OCR returns every label and every value as separate strings; NER decides which value belongs to which
@@ -467,7 +471,7 @@
         <text x="655" y="196" text-anchor="middle" font-size="11.5" fill="#1d2330">ECS Fargate</text>
         <text x="655" y="212" text-anchor="middle" font-size="11.5" fill="#1d2330">consume the topics</text>
         <text x="655" y="240" text-anchor="middle" font-size="11.5" fill="#1d2330">IntakeOrchestrator</text>
-        <text x="655" y="256" text-anchor="middle" font-size="11.5" fill="#1d2330">PageSearchOrchestrator</text>
+        <text x="655" y="256" text-anchor="middle" font-size="11.5" fill="#1d2330">EmbeddingOrchestrator</text>
         <text x="655" y="272" text-anchor="middle" font-size="11.5" fill="#1d2330">→ squads → agents</text>
         <text x="655" y="298" text-anchor="middle" font-size="11.5" fill="#1d2330">k9x Shield on every agent</text>
         <text x="655" y="342" text-anchor="middle" font-size="11.5" fill="#5b6475">scale on topic lag</text>
@@ -638,8 +642,15 @@
       PACKET = d;
       var ix = d.index || {};
       $("fp-index").innerHTML = ix.ready
-        ? "Packet indexed: <b>" + ix.pages + " pages</b>" + (ix.ms ? " in " + (ix.ms / 1000).toFixed(1) + " s" : "") + ", once. Pick a question."
-        : "Indexing the 40 pages on PowerAI… " + (ix.error ? '<span style="color:#b42318">(waiting for the embedding service)</span>' : "");
+        ? "Packet screened and indexed once: <b>" + ix.pages + " pages</b>" + (ix.seconds ? " in " + Math.round(ix.seconds) + " s" : "") +
+          " (Granite Docling read each page, k9x Shield and Granite Guardian screened the text, then Granite Embedding indexed it" +
+          (ix.ms ? " in " + (ix.ms / 1000).toFixed(1) + " s" : "") + "). Pick a question."
+        : ix.state === "blocked"
+          ? '<span style="color:#b42318"><b>Not indexed: governance refused the packet.</b> ' + esc((ix.blocked || {}).reason || "") +
+            ((ix.blocked || {}).step ? " (at " + esc(ix.blocked.step) + ")" : "") + "</span>"
+          : "Screening and indexing the 40 pages: Granite Docling reads each page, k9x Shield and Granite Guardian screen the text, " +
+            "then Granite Embedding indexes it. This takes a few minutes, once. " +
+            (ix.state === "waiting" ? '<span style="color:#b42318">(waiting for a model service)</span>' : "");
       if (!$("fp-q").children.length) {
         $("fp-q").innerHTML = d.questions.map(function (q) {
           return '<button type="button" data-q="' + esc(q.id) + '" aria-pressed="false">' + esc(q.text) + "</button>"; }).join("");
@@ -650,7 +661,7 @@
       }
       [].forEach.call($("fp-q").children, function (b) { b.disabled = !ix.ready; });
       clearTimeout(fpTimer);
-      if (!ix.ready) fpTimer = setTimeout(loadPacket, 4000);
+      if (!ix.ready && ix.state !== "blocked") fpTimer = setTimeout(loadPacket, 4000);
     });
   }
   function ask(btn) {

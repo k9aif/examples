@@ -29,8 +29,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from intake.jobs import JobQueue, QueueRefused          # noqa: E402
-from intake.runtime import (load_env, orchestrator, page_image, run_document, ensure_packet_index,  # noqa: E402
+from intake.runtime import (load_env, orchestrator, page_image, run_document, index_packet,  # noqa: E402
                             packet_truth, search_pages)
+from intake.page_index import CollectionMissing         # noqa: E402
 from intake.explain import explain                     # noqa: E402
 from intake.grading import grade                       # noqa: E402
 from intake.review import review                       # noqa: E402
@@ -235,21 +236,45 @@ def sample_file(name: str):
     return FileResponse(f, headers={"Cache-Control": "public, max-age=3600"})
 
 
-# Find pages: Granite Embedding over one built-in 40-page packet (no uploads). Indexed once at start; each question
-# runs the governed page_search squad, and the answer is checked against the packet's page types (ground truth).
-_PACKET: Dict[str, Any] = {"ready": False, "pages": 0, "ms": None, "error": None}
+# Find pages: Granite Embedding over one built-in 40-page packet (no uploads). At start the packet goes through the
+# governed embedding_squad: Granite Docling reads each page, k9x Shield and Granite Guardian screen the text, and only
+# then Granite Embedding indexes it. Each question runs the same squad (action search); the answer is checked against
+# the packet's page types (ground truth).
+_PACKET: Dict[str, Any] = {"ready": False, "state": "starting", "pages": 0, "ms": None, "seconds": None,
+                           "error": None, "blocked": None}
 
 
 def _index_packet() -> None:
+    import threading
     import time
-    for attempt in range(30):                        # the embedding service may still be starting
-        try:
-            r = ensure_packet_index(force=True)
-            _PACKET.update(ready=True, pages=r["pages"], ms=r.get("ms"), error=None)
+    if getattr(_index_packet, "_running", False):
+        return
+    _index_packet._running = True
+    _PACKET.update(ready=False, state="screening", error=None, blocked=None)
+    try:
+        for attempt in range(30):                    # Docling Serve or the embedding service may still be starting
+            try:
+                r = index_packet()
+            except Exception as exc:
+                _PACKET.update(state="waiting", error=f"{type(exc).__name__}: {exc}"[:200])
+                time.sleep(min(60, 5 * (attempt + 1)))
+                continue
+            if r["status"] == "blocked":             # a governance decision: fail closed, nothing indexed, no retry
+                _PACKET.update(state="blocked", blocked={"reason": r.get("reason"), "step": (r.get("steps_started") or [None])[-1]},
+                               seconds=r.get("seconds"))
+                return
+            idx = r.get("index") or {}
+            _PACKET.update(ready=True, state="ready", pages=idx.get("pages", 0), ms=idx.get("ms"), seconds=r.get("seconds"),
+                           read_s=(r.get("read") or {}).get("seconds"), error=None)
             return
-        except Exception as exc:
-            _PACKET.update(ready=False, error=f"{type(exc).__name__}: {exc}"[:200])
-            time.sleep(min(60, 5 * (attempt + 1)))
+    finally:
+        _index_packet._running = False
+
+
+def _reindex_in_background() -> None:
+    import threading
+    _PACKET.update(ready=False, state="screening")
+    threading.Thread(target=_index_packet, daemon=True).start()
 
 
 @api.get("/api/packet")
@@ -267,9 +292,13 @@ def packet_search(question_id: str = Form(...)):
     if not q:
         raise HTTPException(400, "Pick one of the questions.")
     if not _PACKET["ready"]:
-        raise HTTPException(503, "The packet is still being indexed; try again in a moment.")
+        raise HTTPException(503, "The packet is still being screened and indexed; try again in a moment.")
     want = [p["page"] for p in t["pages"] if p["type"] in q["types"]]
-    out = search_pages(q["text"], top_k=max(5, len(want)))
+    try:
+        out = search_pages(q["text"], top_k=max(5, len(want)))
+    except CollectionMissing:                        # the embedding service restarted: screen and index again
+        _reindex_in_background()
+        raise HTTPException(503, "The packet is being screened and indexed again; try again in a few minutes.")
     if out["status"] != "completed":
         return {"question": q["text"], "status": out["status"], "reason": out.get("reason"), "seconds": out.get("seconds")}
     found = out["find"]
@@ -281,7 +310,7 @@ def packet_search(question_id: str = Form(...)):
     return {"question": q["text"], "status": "completed", "seconds": out["seconds"], "search_ms": found["ms"],
             "results": results, "answer_pages": want,
             "eval": {"found": len(top & set(want)), "of": len(want)},
-            "index": {"pages": _PACKET["pages"], "ms": _PACKET["ms"]}}
+            "index": {"pages": _PACKET["pages"], "ms": _PACKET["ms"], "seconds": _PACKET["seconds"]}}
 
 
 @api.get("/api/queue")
