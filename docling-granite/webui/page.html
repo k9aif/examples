@@ -124,14 +124,17 @@
     .dg-table tr.planned td { color: var(--text-3); }
     .dg-table b.kind { font-weight: 700; white-space: nowrap; }
     .fp-res .btn { font-size: 13px; padding: 5px 11px; }
-    .dg-flow { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 5px; margin-top: 14px; max-width: 860px; }
-    .dg-flow .f { flex: 1 1 0; min-width: 0; border: 1.5px solid var(--line-2); border-radius: 8px; padding: 6px 10px; background: #fff; }
-    .dg-flow .f b { display: block; font-size: 12.5px; line-height: 1.3; color: var(--ink); }
-    .dg-flow .f span { display: block; margin-top: 1px; font-size: 11px; color: var(--text-3); }
-    .dg-flow .doc { background: #f6f8fb; flex-grow: 0.7; }
-    .dg-flow .docling { border-color: #0f8b8d; } .dg-flow .vision { border-color: #2f55a4; }
-    .dg-flow .gov { border-color: #e0a84a; background: #fff8ec; }
-    .dg-flow i { font-style: normal; align-self: center; color: #5b6475; font-size: 14px; flex: none; }
+    .dg-flow { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 4px; margin-top: 14px; width: 100%; }
+    .dg-flow .f { flex: 1 1 0; min-width: 0; border: 1px solid var(--line-2); border-left-width: 3px; border-radius: 6px;
+      padding: 5px 9px; background: #fff; }
+    .dg-flow .f b { display: block; font-size: 12px; font-weight: 650; line-height: 1.25; color: var(--ink); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; }
+    .dg-flow .f span { display: block; font-size: 10.5px; line-height: 1.3; color: var(--text-3); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; }
+    .dg-flow .doc { background: #f6f8fb; border-left-color: #9aa6b8; }
+    .dg-flow .docling { border-left-color: #0f8b8d; } .dg-flow .vision { border-left-color: #2f55a4; }
+    .dg-flow .gov { border-left-color: #e0a84a; background: #fffaf2; }
+    .dg-flow i { font-style: normal; align-self: center; color: #9aa6b8; font-size: 12px; flex: none; }
     @media (max-width: 760px) {
       .dg-flow { flex-direction: column; gap: 4px; }
       .dg-flow .f { flex: none; }
