@@ -129,6 +129,8 @@
     .dg-table tr.planned td { color: var(--text-3); }
     .dg-table b.kind { font-weight: 700; white-space: nowrap; }
     .fp-res .btn { font-size: 13px; padding: 5px 11px; }
+    .dg-hosts { margin: 10px 0 0; font-size: 13px; color: var(--text-3); }
+    .dg-hosts b { color: var(--text-2); font-weight: 600; }
     .dg-flow { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 4px; margin-top: 14px; width: 100%; }
     .dg-flow .f { flex: 1 1 0; min-width: 0; border: 1px solid var(--line-2); border-left-width: 3px; border-radius: 6px;
       padding: 5px 9px; background: #fff; }
@@ -354,6 +356,8 @@
         <div class="f gov"><b>Shield + Guardian</b><span>screen the answer</span></div><i>→</i>
         <div class="f doc"><b>JSON</b><span>table + fields</span></div>
       </div>
+      <p class="dg-hosts">Runs on two machines at home: <b>PowerAI</b>, an NVIDIA RTX 5090 workstation (Ryzen 9, 64 GB), and a
+        <b>Mac mini M5 Pro</b> (24 GB).</p>
   </div>
 </section>
 
@@ -406,7 +410,7 @@
       <p>A vendor faxed a 40-page packet: an agreement, letters, purchase orders, packing slips, and three invoices
         somewhere in the middle. Reading all 40 pages with Granite Docling and Granite Vision would take several minutes on this demo's hardware.
         <b>Granite Embedding 748M Vision R2</b> looks at each page's image once (an index), then finds the pages that
-        answer a question in milliseconds, so only those pages are read. It runs on PowerAI, a workstation with an NVIDIA RTX 5090.</p>
+        answer a question in milliseconds, so only those pages are read. It runs on PowerAI.</p>
       <p class="fp-note">This demo's packet is static, so it was pre-screened once with k9x Shield and Granite Guardian, and the
         screening is recorded with a SHA-256 fingerprint of every page. At start the fingerprints are checked: if every page
         matches, it is indexed directly; if any page changed, the whole packet is screened again before it is indexed.</p>
@@ -429,7 +433,7 @@
       <p style="margin-top:14px">Like the index at the back of a book: building it takes time, looking something up does not. For
         thousands or millions of pages the vectors would live in a vector database (K9-AIF's BaseVectorDB: Milvus,
         Qdrant, PgVector, ChromaDB), which compares a question only against the most promising pages.</p>
-      <p class="fp-note">Search plus question embedding, measured together: 8 to 18 ms per question on PowerAI (RTX 5090 workstation).<br>
+      <p class="fp-note">Search plus question embedding, measured together: 8 to 18 ms per question on PowerAI.<br>
         <sup>1</sup> IBM, model card: <a href="https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2" target="_blank" rel="noopener">granite-embedding-748m-vision-r2</a> on Hugging Face
         (multi-vector late interaction, 128 dimensions per token, 144 to 720 visual tokens a page).
         <sup>2</sup> Measured in this demo, December 2026 (PowerAI, NVIDIA RTX 5090).
@@ -502,7 +506,7 @@
         <text x="900" y="263" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Vision 5.0 4B</text>
         <text x="900" y="282" text-anchor="middle" font-size="12" fill="#5b6475">MLX · OpenAI-compatible · :11435</text>
         <rect x="760" y="360" width="280" height="210" rx="14" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
-        <text x="776" y="388" font-size="14" font-weight="700" fill="#1d2330">PowerAI · RTX 5090 workstation</text>
+        <text x="776" y="388" font-size="14" font-weight="700" fill="#1d2330">PowerAI · RTX 5090</text>
         <rect x="780" y="402" width="240" height="60" rx="8" fill="#fff4e5" stroke="#e0a84a"/>
         <text x="900" y="427" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Guardian 8B</text>
         <text x="900" y="446" text-anchor="middle" font-size="12" fill="#5b6475">Ollama · fail closed</text>
@@ -517,9 +521,7 @@
         <path d="M446 557 C 620 557, 700 515, 778 515" fill="none" stroke="#1f9d55" stroke-width="2" marker-end="url(#aG)"/>
       </svg>
       <h3 class="dg-h">Deployment: where it runs</h3>
-      <p>Two machines on a home network: <b>PowerAI</b>, a workstation with an NVIDIA RTX 5090 GPU (Ryzen 9, 64 GB), and a
-        <b>Mac mini M5 Pro</b> (24 GB). The internet reaches only the page, through a Cloudflare tunnel; the model servers
-        answer on the home network only.</p>
+      <p>The internet reaches only the page, through a Cloudflare tunnel; the model servers answer on the home network only.</p>
       <svg viewBox="0 0 1060 480" role="img" aria-label="Deployment: your browser reaches examples.k9x.ai through Cloudflare; a tunnel reaches PowerAI (NVIDIA RTX 5090), which runs the app container, Granite Guardian and Granite Embedding; the app calls the Mac mini over the home network for Granite Docling and Granite Vision" font-family="Inter, -apple-system, sans-serif">
         <defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/></marker></defs>
         <!-- a node is a box with a 3D edge, as in a UML deployment diagram -->
@@ -538,7 +540,7 @@
         <!-- PowerAI -->
         <g><path d="M412 76 l14 -14 h268 v370 l-14 14" fill="#e8edf5" stroke="#2f55a4"/><rect x="412" y="76" width="268" height="370" fill="#fff" stroke="#2f55a4" stroke-width="1.6"/>
           <text x="430" y="100" font-size="14.5" font-weight="700" fill="#2f55a4">PowerAI</text>
-          <text x="430" y="118" font-size="12" fill="#5b6475">RTX 5090 workstation · Ryzen 9 · 64 GB</text>
+          <text x="430" y="118" font-size="12" fill="#5b6475">NVIDIA RTX 5090 · Ryzen 9 · 64 GB</text>
           <rect x="430" y="134" width="232" height="112" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
           <text x="444" y="155" font-size="12.5" font-weight="700" fill="#1d2330">Podman container · :8123</text>
           <text x="444" y="176" font-size="12" fill="#1d2330">the page and job queue</text>
@@ -746,7 +748,7 @@
       <table class="dg-table">
         <thead><tr><th>Concern</th><th>This demo</th><th>Production</th></tr></thead>
         <tbody>
-          <tr><td>Page and API</td><td>one container on PowerAI (RTX 5090 workstation)</td><td>ECS Fargate behind an Application Load Balancer, 2+ tasks</td></tr>
+          <tr><td>Page and API</td><td>one container on PowerAI</td><td>ECS Fargate behind an Application Load Balancer, 2+ tasks</td></tr>
           <tr><td>Edge</td><td>Cloudflare Tunnel</td><td>CloudFront + AWS WAF (rate limits, bot control, size limits)</td></tr>
           <tr><td>Users</td><td>anonymous session</td><td>sign-in through the organisation's identity provider (K9-AIF OIDCAuthenticator); sessions in Redis</td></tr>
           <tr><td>Router</td><td>K9EventRouter, <code>router.yaml</code> with messaging: off: every request enters here, all in one process, no Kafka</td><td>K9EventRouter in the web tasks: <code>admit()</code> signs the identity; <code>router.messaging: on</code> publishes each request to its Amazon MSK (Kafka) domain topic</td></tr>
@@ -978,7 +980,7 @@
           '</td><td><button type="button" class="btn" data-x="' + esc(r.extract) + '">Extract this page</button></td></tr>'; }).join("");
       $("fp-res").innerHTML =
         '<p><b>Eval</b> against the packet\'s ground truth: <b style="color:' + (ok ? "#1f9d55" : "#c27c0e") + '">' + d.eval.found + " of " + d.eval.of +
-        "</b> answer page" + (d.eval.of > 1 ? "s" : "") + " in the top " + k + ". Search: <b>" + d.search_ms + " ms</b> on PowerAI (RTX 5090) · with governance: " + d.seconds + " s" +
+        "</b> answer page" + (d.eval.of > 1 ? "s" : "") + " in the top " + k + ". Search: <b>" + d.search_ms + " ms</b> on PowerAI · with governance: " + d.seconds + " s" +
         (d.seconds < 0.2 ? " (asked before: Granite Guardian's SAFE verdict for this exact text is cached; an unsafe verdict never is)" : " (k9x Shield and Granite Guardian screened the question and the answer)") + ".</p>" +
         '<table class="dg-table"><thead><tr><th>Rank</th><th>Page</th><th>What it is (ground truth)</th><th class="num">Score</th><th></th><th></th></tr></thead><tbody>' + rows + "</tbody></table>";
       [].forEach.call($("fp-res").querySelectorAll("button[data-x]"), function (b) {
