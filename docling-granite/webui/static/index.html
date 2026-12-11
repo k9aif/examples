@@ -425,66 +425,68 @@
         <b>PageSearchOrchestrator</b> runs the <b>page_search</b> squad: Granite Embedding ranks the pages of a 40-page
         packet. Every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what
         comes out, without the agent doing anything.</p>
-      <svg viewBox="0 0 1060 560" role="img" aria-label="Architecture: browser, PowerAI container with queue, orchestrators and two squads; Mac mini with Granite Docling and Granite Vision; PowerAI GPU with Granite Guardian and Granite Embedding" font-family="Inter, -apple-system, sans-serif">
+      <svg viewBox="0 0 1060 620" role="img" aria-label="Architecture: browser, PowerAI container with queue, orchestrators and two squads; Mac mini with Granite Docling and Granite Vision; PowerAI GPU with Granite Guardian and Granite Embedding" font-family="Inter, -apple-system, sans-serif">
         <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/></marker><marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f8b8d"/></marker><marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f55a4"/></marker><marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b4fbb"/></marker><marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f9d55"/></marker><marker id="aA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e0a84a"/></marker></defs>
-        <rect x="20" y="190" width="120" height="70" rx="10" fill="#f6f8fb" stroke="#c9d1de"/>
-        <text x="80" y="221" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2330">Browser</text>
-        <text x="80" y="242" text-anchor="middle" font-size="12" fill="#5b6475">sample or upload</text>
-        <line x1="140" y1="225" x2="188" y2="225" stroke="#5b6475" stroke-width="1.6" marker-end="url(#a)"/>
-        <rect x="190" y="30" width="520" height="510" rx="14" fill="#fff" stroke="#2f55a4" stroke-width="1.6"/>
+        <rect x="20" y="250" width="120" height="70" rx="10" fill="#f6f8fb" stroke="#c9d1de"/>
+        <text x="80" y="281" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2330">Browser</text>
+        <text x="80" y="302" text-anchor="middle" font-size="12" fill="#5b6475">sample or upload</text>
+        <line x1="140" y1="285" x2="188" y2="285" stroke="#5b6475" stroke-width="1.6" marker-end="url(#a)"/>
+        <rect x="190" y="30" width="520" height="570" rx="14" fill="#fff" stroke="#2f55a4" stroke-width="1.6"/>
         <text x="210" y="58" font-size="14" font-weight="700" fill="#2f55a4">App built on the K9-AIF framework</text>
         <rect x="210" y="76" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
         <text x="450" y="104" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">Job queue</tspan> · 1 running, ≤ 5 waiting, 1 per visitor</text>
-        <rect x="210" y="136" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
-        <text x="450" y="164" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">IntakeOrchestrator</tspan> · <tspan font-weight="600">PageSearchOrchestrator</tspan></text>
-        <rect x="210" y="196" width="480" height="236" rx="10" fill="#fbfcfe" stroke="#c9d1de" stroke-dasharray="5 4"/>
-        <text x="226" y="220" font-size="13" font-weight="700" fill="#5b6475">squad document_intake (YAML, BaseSquad)</text>
-        <rect x="226" y="234" width="448" height="34" rx="6" fill="#fff4e5" stroke="#e0a84a"/>
-        <text x="450" y="256" text-anchor="middle" font-size="13" fill="#1d2330">k9x Shield → Granite Guardian · in and out of every agent</text>
-        <rect x="226" y="284" width="138" height="72" rx="8" fill="#fff" stroke="#0f8b8d" stroke-width="2"/>
-        <text x="295" y="310" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">1 · ParseAgent</text>
-        <text x="295" y="329" text-anchor="middle" font-size="11.5" fill="#5b6475">DoclingParser</text>
-        <text x="295" y="345" text-anchor="middle" font-size="11.5" fill="#5b6475">VLM pipeline</text>
-        <rect x="381" y="284" width="138" height="72" rx="8" fill="#fff" stroke="#2f55a4" stroke-width="2"/>
-        <text x="450" y="310" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">2 · ExtractAgent</text>
-        <text x="450" y="329" text-anchor="middle" font-size="11.5" fill="#5b6475">llm_invoke</text>
-        <text x="450" y="345" text-anchor="middle" font-size="11.5" fill="#5b6475">page image + text</text>
-        <rect x="536" y="284" width="138" height="72" rx="8" fill="#fff" stroke="#6b4fbb" stroke-width="2" stroke-dasharray="5 3"/>
-        <text x="605" y="310" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">3 · VerifyAgent</text>
-        <text x="605" y="329" text-anchor="middle" font-size="11.5" fill="#5b6475">second reading</text>
-        <text x="605" y="345" text-anchor="middle" font-size="11.5" fill="#5b6475">no ground truth only</text>
-        <line x1="364" y1="320" x2="379" y2="320" stroke="#5b6475" stroke-width="1.6" marker-end="url(#a)"/>
-        <line x1="519" y1="320" x2="534" y2="320" stroke="#5b6475" stroke-width="1.6" marker-end="url(#a)"/>
-        <text x="450" y="386" text-anchor="middle" font-size="12.5" fill="#5b6475">K9JsonOutputFilter: the output must be a JSON object, or the step fails</text>
-        <text x="450" y="408" text-anchor="middle" font-size="12.5" fill="#5b6475">K9 Model Router: an image needs a model marked "vision"</text>
-        <rect x="210" y="446" width="480" height="78" rx="10" fill="#fbfcfe" stroke="#c9d1de" stroke-dasharray="5 4"/>
-        <text x="226" y="469" font-size="13" font-weight="700" fill="#5b6475">squad page_search (Find pages tab)</text>
-        <rect x="226" y="480" width="220" height="34" rx="6" fill="#fff" stroke="#1f9d55" stroke-width="2"/>
-        <text x="336" y="502" text-anchor="middle" font-size="13" font-weight="600" fill="#1d2330">FindPagesAgent</text>
-        <text x="566" y="494" text-anchor="middle" font-size="11.5" fill="#5b6475">GraniteEmbeddingService</text>
-        <text x="566" y="510" text-anchor="middle" font-size="11.5" fill="#5b6475">(BaseEmbeddingService) · governed</text>
-        <rect x="760" y="60" width="280" height="200" rx="14" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
-        <text x="776" y="88" font-size="14" font-weight="700" fill="#1d2330">Mac mini · Granite document models</text>
-        <rect x="780" y="104" width="240" height="60" rx="8" fill="#f6f8fb" stroke="#0f8b8d" stroke-width="2"/>
-        <text x="900" y="129" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Docling V2 2B</text>
-        <text x="900" y="148" text-anchor="middle" font-size="12" fill="#5b6475">Docling Serve · :5002</text>
-        <rect x="780" y="178" width="240" height="60" rx="8" fill="#f6f8fb" stroke="#2f55a4" stroke-width="2"/>
-        <text x="900" y="203" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Vision 5.0 4B</text>
-        <text x="900" y="222" text-anchor="middle" font-size="12" fill="#5b6475">MLX · OpenAI-compatible · :11435</text>
-        <rect x="760" y="300" width="280" height="210" rx="14" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
-        <text x="776" y="328" font-size="14" font-weight="700" fill="#1d2330">PowerAI · RTX 5090</text>
-        <rect x="780" y="342" width="240" height="60" rx="8" fill="#fff4e5" stroke="#e0a84a"/>
-        <text x="900" y="367" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Guardian 8B</text>
-        <text x="900" y="386" text-anchor="middle" font-size="12" fill="#5b6475">Ollama · fail closed</text>
-        <rect x="780" y="420" width="240" height="70" rx="8" fill="#f6f8fb" stroke="#1f9d55" stroke-width="2"/>
-        <text x="900" y="445" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Embedding 748M</text>
-        <text x="900" y="463" text-anchor="middle" font-size="12" fill="#5b6475">Vision R2 · :11436</text>
-        <text x="900" y="479" text-anchor="middle" font-size="12" fill="#5b6475">40 pages indexed once</text>
-        <path d="M364 290 C 370 277, 380 276, 396 276 L 700 276 C 735 276, 735 140, 778 134" fill="none" stroke="#0f8b8d" stroke-width="2" marker-end="url(#aT)"/>
-        <path d="M519 300 C 640 270, 720 215, 778 202" fill="none" stroke="#2f55a4" stroke-width="2" marker-end="url(#aB)"/>
-        <path d="M674 300 C 720 270, 745 230, 778 220" fill="none" stroke="#6b4fbb" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aV)"/>
-        <path d="M674 251 C 720 280, 740 360, 778 370" fill="none" stroke="#e0a84a" stroke-width="2" marker-end="url(#aA)"/>
-        <path d="M446 497 C 620 497, 700 455, 778 455" fill="none" stroke="#1f9d55" stroke-width="2" marker-end="url(#aG)"/>
+        <rect x="210" y="136" width="480" height="44" rx="8" fill="#fff" stroke="#2f55a4" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <text x="450" y="163" text-anchor="middle" font-size="13.5" fill="#1d2330"><tspan font-weight="700" fill="#2f55a4">Router</tspan> · K9EventRouter · router.yaml, messaging: off <tspan font-size="11.5" fill="#5b6475">(planned, k9-aif 1.38.0)</tspan></text>
+        <rect x="210" y="196" width="480" height="44" rx="8" fill="#eef3fb" stroke="#c9d1de"/>
+        <text x="450" y="224" text-anchor="middle" font-size="14" fill="#1d2330"><tspan font-weight="600">IntakeOrchestrator</tspan> · <tspan font-weight="600">PageSearchOrchestrator</tspan></text>
+        <rect x="210" y="256" width="480" height="236" rx="10" fill="#fbfcfe" stroke="#c9d1de" stroke-dasharray="5 4"/>
+        <text x="226" y="280" font-size="13" font-weight="700" fill="#5b6475">squad document_intake (YAML, BaseSquad)</text>
+        <rect x="226" y="294" width="448" height="34" rx="6" fill="#fff4e5" stroke="#e0a84a"/>
+        <text x="450" y="316" text-anchor="middle" font-size="13" fill="#1d2330">k9x Shield → Granite Guardian · in and out of every agent</text>
+        <rect x="226" y="344" width="138" height="72" rx="8" fill="#fff" stroke="#0f8b8d" stroke-width="2"/>
+        <text x="295" y="370" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">1 · ParseAgent</text>
+        <text x="295" y="389" text-anchor="middle" font-size="11.5" fill="#5b6475">DoclingParser</text>
+        <text x="295" y="405" text-anchor="middle" font-size="11.5" fill="#5b6475">VLM pipeline</text>
+        <rect x="381" y="344" width="138" height="72" rx="8" fill="#fff" stroke="#2f55a4" stroke-width="2"/>
+        <text x="450" y="370" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">2 · ExtractAgent</text>
+        <text x="450" y="389" text-anchor="middle" font-size="11.5" fill="#5b6475">llm_invoke</text>
+        <text x="450" y="405" text-anchor="middle" font-size="11.5" fill="#5b6475">page image + text</text>
+        <rect x="536" y="344" width="138" height="72" rx="8" fill="#fff" stroke="#6b4fbb" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="605" y="370" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">3 · VerifyAgent</text>
+        <text x="605" y="389" text-anchor="middle" font-size="11.5" fill="#5b6475">second reading</text>
+        <text x="605" y="405" text-anchor="middle" font-size="11.5" fill="#5b6475">no ground truth only</text>
+        <line x1="364" y1="380" x2="379" y2="380" stroke="#5b6475" stroke-width="1.6" marker-end="url(#a)"/>
+        <line x1="519" y1="380" x2="534" y2="380" stroke="#5b6475" stroke-width="1.6" marker-end="url(#a)"/>
+        <text x="450" y="446" text-anchor="middle" font-size="12.5" fill="#5b6475">K9JsonOutputFilter: the output must be a JSON object, or the step fails</text>
+        <text x="450" y="468" text-anchor="middle" font-size="12.5" fill="#5b6475">K9 Model Router: an image needs a model marked "vision"</text>
+        <rect x="210" y="506" width="480" height="78" rx="10" fill="#fbfcfe" stroke="#c9d1de" stroke-dasharray="5 4"/>
+        <text x="226" y="529" font-size="13" font-weight="700" fill="#5b6475">squad page_search (Find pages tab)</text>
+        <rect x="226" y="540" width="220" height="34" rx="6" fill="#fff" stroke="#1f9d55" stroke-width="2"/>
+        <text x="336" y="562" text-anchor="middle" font-size="13" font-weight="600" fill="#1d2330">FindPagesAgent</text>
+        <text x="566" y="554" text-anchor="middle" font-size="11.5" fill="#5b6475">GraniteEmbeddingService</text>
+        <text x="566" y="570" text-anchor="middle" font-size="11.5" fill="#5b6475">(BaseEmbeddingService) · governed</text>
+        <rect x="760" y="120" width="280" height="200" rx="14" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
+        <text x="776" y="148" font-size="14" font-weight="700" fill="#1d2330">Mac mini · Granite document models</text>
+        <rect x="780" y="164" width="240" height="60" rx="8" fill="#f6f8fb" stroke="#0f8b8d" stroke-width="2"/>
+        <text x="900" y="189" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Docling V2 2B</text>
+        <text x="900" y="208" text-anchor="middle" font-size="12" fill="#5b6475">Docling Serve · :5002</text>
+        <rect x="780" y="238" width="240" height="60" rx="8" fill="#f6f8fb" stroke="#2f55a4" stroke-width="2"/>
+        <text x="900" y="263" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Vision 5.0 4B</text>
+        <text x="900" y="282" text-anchor="middle" font-size="12" fill="#5b6475">MLX · OpenAI-compatible · :11435</text>
+        <rect x="760" y="360" width="280" height="210" rx="14" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
+        <text x="776" y="388" font-size="14" font-weight="700" fill="#1d2330">PowerAI · RTX 5090</text>
+        <rect x="780" y="402" width="240" height="60" rx="8" fill="#fff4e5" stroke="#e0a84a"/>
+        <text x="900" y="427" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Guardian 8B</text>
+        <text x="900" y="446" text-anchor="middle" font-size="12" fill="#5b6475">Ollama · fail closed</text>
+        <rect x="780" y="480" width="240" height="70" rx="8" fill="#f6f8fb" stroke="#1f9d55" stroke-width="2"/>
+        <text x="900" y="505" text-anchor="middle" font-size="13.5" font-weight="600" fill="#1d2330">Granite Embedding 748M</text>
+        <text x="900" y="523" text-anchor="middle" font-size="12" fill="#5b6475">Vision R2 · :11436</text>
+        <text x="900" y="539" text-anchor="middle" font-size="12" fill="#5b6475">40 pages indexed once</text>
+        <path d="M364 350 C 370 337, 380 336, 396 336 L 700 336 C 735 336, 735 200, 778 194" fill="none" stroke="#0f8b8d" stroke-width="2" marker-end="url(#aT)"/>
+        <path d="M519 360 C 640 330, 720 275, 778 262" fill="none" stroke="#2f55a4" stroke-width="2" marker-end="url(#aB)"/>
+        <path d="M674 360 C 720 330, 745 290, 778 280" fill="none" stroke="#6b4fbb" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aV)"/>
+        <path d="M674 311 C 720 340, 740 420, 778 430" fill="none" stroke="#e0a84a" stroke-width="2" marker-end="url(#aA)"/>
+        <path d="M446 557 C 620 557, 700 515, 778 515" fill="none" stroke="#1f9d55" stroke-width="2" marker-end="url(#aG)"/>
       </svg>
       <h3 class="dg-h">Deployment: where it runs</h3>
       <svg viewBox="0 0 1060 480" role="img" aria-label="Deployment: your browser reaches examples.k9x.ai through Cloudflare; a tunnel reaches PowerAI (NVIDIA RTX 5090), which runs the app container, Granite Guardian and Granite Embedding; the app calls the Mac mini over the home network for Granite Docling and Granite Vision" font-family="Inter, -apple-system, sans-serif">
@@ -603,7 +605,7 @@
         bursts, the same application runs on AWS. The code keeps its shape: the same orchestrator, squad and agents,
         and the same governance. What changes is where each part runs and which K9-AIF building block backs it.
         A proposal for review, not a deployed system.</p>
-      <svg viewBox="0 0 1060 560" role="img" aria-label="AWS deployment: users reach CloudFront and AWS WAF, then the web service on ECS Fargate; every request enters through the Router (K9EventRouter, admit), which publishes to an Amazon MSK (Kafka) domain topic; orchestrator workers consume it and call Docling Serve and GPU pods for Granite Docling, Granite Vision, Granite Guardian and Granite Embedding; a review goes to K9X HIL as an event on the MSK topic hil.requests; results in ElastiCache Redis, documents in S3" font-family="Inter, -apple-system, sans-serif">
+      <svg viewBox="0 0 1060 600" role="img" aria-label="AWS deployment: users reach CloudFront and AWS WAF, then the web service on ECS Fargate; every request enters through the Router (K9EventRouter, admit), which publishes to an Amazon MSK (Kafka) domain topic; orchestrator workers consume it and call Docling Serve and GPU pods for Granite Docling, Granite Vision, Granite Guardian and Granite Embedding; a review goes to K9X HIL as an event on the MSK topic hil.requests; results in ElastiCache Redis, documents in S3" font-family="Inter, -apple-system, sans-serif">
         <defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/></marker>
           <marker id="pk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker></defs>
         <rect x="20" y="196" width="110" height="64" rx="10" fill="#f6f8fb" stroke="#5b6475"/>
@@ -614,7 +616,7 @@
         <text x="220" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">CloudFront</text>
         <text x="220" y="234" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">+ AWS WAF</text>
         <text x="220" y="254" text-anchor="middle" font-size="11" fill="#5b6475">rate limits, size limits</text>
-        <rect x="300" y="24" width="740" height="526" rx="14" fill="none" stroke="#9aa6b8" stroke-dasharray="6 5"/>
+        <rect x="300" y="24" width="740" height="566" rx="14" fill="none" stroke="#9aa6b8" stroke-dasharray="6 5"/>
         <text x="316" y="46" font-size="12.5" font-weight="700" fill="#5b6475">AWS account · one VPC · private subnets</text>
         <line x1="280" y1="214" x2="318" y2="110" stroke="#5b6475" stroke-width="1.5" marker-end="url(#p)"/>
         <rect x="320" y="64" width="200" height="72" rx="8" fill="#eef3fb" stroke="#2f55a4"/>
@@ -628,24 +630,26 @@
         <text x="420" y="204" text-anchor="middle" font-size="11.5" fill="#1d2330">K9EventRouter · admit()</text>
         <text x="420" y="220" text-anchor="middle" font-size="11.5" fill="#1d2330">router.yaml: messaging on | off</text>
         <text x="420" y="236" text-anchor="middle" font-size="11" fill="#5b6475">on: Kafka (here) · off: direct call</text>
-        <line x1="520" y1="186" x2="547" y2="186" stroke="#2f55a4" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#p)"/>
-        <text x="534" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2f55a4">off</text>
-        <text x="534" y="203" text-anchor="middle" font-size="9.5" fill="#2f55a4">direct</text>
+        <line x1="520" y1="186" x2="557" y2="186" stroke="#2f55a4" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#p)"/>
+        <text x="539" y="178" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2f55a4">off</text>
+        <text x="539" y="203" text-anchor="middle" font-size="9.5" fill="#2f55a4">direct</text>
         <text x="428" y="263" font-size="10.5" font-weight="700" fill="#b7791f">on: publish</text>
         <line x1="420" y1="246" x2="420" y2="270" stroke="#b7791f" stroke-width="1.6" marker-end="url(#pk)"/>
         <rect x="320" y="272" width="200" height="64" rx="8" fill="#fff8ec" stroke="#b7791f"/>
         <text x="420" y="297" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2330">Amazon MSK (Kafka)</text>
         <text x="420" y="316" text-anchor="middle" font-size="11.5" fill="#5b6475">domain topics: docling.intake, …</text>
-        <path d="M520 304 C 535 304, 535 240, 548 236" fill="none" stroke="#b7791f" stroke-width="1.6" marker-end="url(#pk)"/>
-        <text x="527" y="330" font-size="10.5" font-weight="700" fill="#b7791f">on: consume</text>
-        <rect x="550" y="150" width="220" height="160" rx="10" fill="#fff" stroke="#2f55a4" stroke-width="1.6"/>
-        <text x="660" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#2f55a4">Orchestrator workers</text>
-        <text x="660" y="196" text-anchor="middle" font-size="11.5" fill="#1d2330">ECS Fargate · consume the topics</text>
-        <text x="660" y="220" text-anchor="middle" font-size="11.5" fill="#1d2330">IntakeOrchestrator, PageSearch-</text>
-        <text x="660" y="236" text-anchor="middle" font-size="11.5" fill="#1d2330">Orchestrator → squads → agents</text>
-        <text x="660" y="256" text-anchor="middle" font-size="11.5" fill="#1d2330">k9x Shield on every agent</text>
-        <text x="660" y="280" text-anchor="middle" font-size="11.5" fill="#5b6475">scale on topic lag</text>
-        <text x="660" y="296" text-anchor="middle" font-size="11.5" fill="#5b6475">unchanged application code</text>
+        <path d="M520 304 C 538 304, 540 262, 558 258" fill="none" stroke="#b7791f" stroke-width="1.6" marker-end="url(#pk)"/>
+        <text x="470" y="352" font-size="10.5" font-weight="700" fill="#b7791f">on: consume</text>
+        <rect x="560" y="150" width="190" height="226" rx="10" fill="#fff" stroke="#2f55a4" stroke-width="1.6"/>
+        <text x="655" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#2f55a4">Orchestrator workers</text>
+        <text x="655" y="196" text-anchor="middle" font-size="11.5" fill="#1d2330">ECS Fargate</text>
+        <text x="655" y="212" text-anchor="middle" font-size="11.5" fill="#1d2330">consume the topics</text>
+        <text x="655" y="240" text-anchor="middle" font-size="11.5" fill="#1d2330">IntakeOrchestrator</text>
+        <text x="655" y="256" text-anchor="middle" font-size="11.5" fill="#1d2330">PageSearchOrchestrator</text>
+        <text x="655" y="272" text-anchor="middle" font-size="11.5" fill="#1d2330">→ squads → agents</text>
+        <text x="655" y="298" text-anchor="middle" font-size="11.5" fill="#1d2330">k9x Shield on every agent</text>
+        <text x="655" y="342" text-anchor="middle" font-size="11.5" fill="#5b6475">scale on topic lag</text>
+        <text x="655" y="358" text-anchor="middle" font-size="11.5" fill="#5b6475">unchanged application code</text>
         <rect x="820" y="56" width="204" height="356" rx="12" fill="#fff" stroke="#1d2330" stroke-width="1.4"/>
         <text x="836" y="80" font-size="13" font-weight="700" fill="#1d2330">EKS · GPU node group</text>
         <text x="836" y="97" font-size="11" fill="#5b6475">NVIDIA L4 (g6) · a pool per model</text>
@@ -665,29 +669,29 @@
         <text x="922" y="363" text-anchor="middle" font-size="12" font-weight="600" fill="#1d2330">Granite Embedding</text>
         <text x="922" y="380" text-anchor="middle" font-size="11" fill="#5b6475">page search · own pods</text>
         <line x1="922" y1="158" x2="922" y2="166" stroke="#5b6475" stroke-width="1.3" marker-end="url(#p)"/>
-        <line x1="770" y1="190" x2="834" y2="134" stroke="#5b6475" stroke-width="1.5" marker-end="url(#p)"/>
-        <line x1="770" y1="230" x2="834" y2="250" stroke="#5b6475" stroke-width="1.5" marker-end="url(#p)"/>
-        <line x1="770" y1="262" x2="834" y2="306" stroke="#e0a84a" stroke-width="1.5" marker-end="url(#p)"/>
-        <line x1="770" y1="290" x2="834" y2="362" stroke="#5b6475" stroke-width="1.5" marker-end="url(#p)"/>
-        <rect x="600" y="350" width="190" height="64" rx="8" fill="#fff8ec" stroke="#b7791f"/>
-        <text x="695" y="375" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d2330">Amazon MSK (Kafka)</text>
-        <text x="695" y="394" text-anchor="middle" font-size="11" fill="#5b6475">hil.requests.&lt;queue&gt; · replies</text>
-        <line x1="680" y1="310" x2="680" y2="348" stroke="#b7791f" stroke-width="1.6" marker-end="url(#pk)"/>
-        <rect x="625" y="452" width="140" height="64" rx="8" fill="#eef3fb" stroke="#2f55a4"/>
-        <text x="695" y="478" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d2330">K9X HIL</text>
-        <text x="695" y="497" text-anchor="middle" font-size="11" fill="#5b6475">human review tasks</text>
-        <line x1="695" y1="414" x2="695" y2="450" stroke="#b7791f" stroke-width="1.6" marker-end="url(#pk)"/>
-        <rect x="320" y="452" width="130" height="64" rx="8" fill="#f6f8fb" stroke="#c9d1de"/>
-        <text x="385" y="478" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d2330">ElastiCache Redis</text>
-        <text x="385" y="497" text-anchor="middle" font-size="11" fill="#5b6475">sessions, results (TTL)</text>
-        <rect x="470" y="452" width="130" height="64" rx="8" fill="#f6f8fb" stroke="#c9d1de"/>
-        <text x="535" y="478" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d2330">S3 (SSE-KMS)</text>
-        <text x="535" y="497" text-anchor="middle" font-size="11" fill="#5b6475">uploads, 1-day lifecycle</text>
-        <path d="M600 310 C 590 380, 560 420, 540 450" fill="none" stroke="#5b6475" stroke-width="1.3" marker-end="url(#p)"/>
-        <path d="M570 310 C 520 380, 420 420, 395 450" fill="none" stroke="#5b6475" stroke-width="1.3" marker-end="url(#p)"/>
-        <text x="790" y="436" font-size="11" fill="#5b6475">on: Kafka between separate services</text>
-        <text x="790" y="451" font-size="11" fill="#5b6475">off: one process, Router calls the</text>
-        <text x="790" y="466" font-size="11" fill="#5b6475">orchestrator router.yaml names</text>
+        <line x1="750" y1="180" x2="834" y2="134" stroke="#5b6475" stroke-width="1.5" marker-end="url(#p)"/>
+        <line x1="750" y1="236" x2="834" y2="250" stroke="#5b6475" stroke-width="1.5" marker-end="url(#p)"/>
+        <line x1="750" y1="292" x2="834" y2="306" stroke="#e0a84a" stroke-width="1.5" marker-end="url(#p)"/>
+        <line x1="750" y1="348" x2="834" y2="364" stroke="#5b6475" stroke-width="1.5" marker-end="url(#p)"/>
+        <rect x="560" y="404" width="190" height="60" rx="8" fill="#fff8ec" stroke="#b7791f"/>
+        <text x="655" y="428" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d2330">Amazon MSK (Kafka)</text>
+        <text x="655" y="447" text-anchor="middle" font-size="11" fill="#5b6475">hil.requests.&lt;queue&gt; · replies</text>
+        <line x1="655" y1="376" x2="655" y2="402" stroke="#b7791f" stroke-width="1.6" marker-end="url(#pk)"/>
+        <rect x="585" y="500" width="140" height="64" rx="8" fill="#eef3fb" stroke="#2f55a4"/>
+        <text x="655" y="526" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d2330">K9X HIL</text>
+        <text x="655" y="545" text-anchor="middle" font-size="11" fill="#5b6475">human review tasks</text>
+        <line x1="655" y1="464" x2="655" y2="498" stroke="#b7791f" stroke-width="1.6" marker-end="url(#pk)"/>
+        <rect x="320" y="500" width="130" height="64" rx="8" fill="#f6f8fb" stroke="#c9d1de"/>
+        <text x="385" y="526" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d2330">ElastiCache Redis</text>
+        <text x="385" y="545" text-anchor="middle" font-size="11" fill="#5b6475">sessions, results (TTL)</text>
+        <rect x="430" y="404" width="110" height="64" rx="8" fill="#f6f8fb" stroke="#c9d1de"/>
+        <text x="485" y="430" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d2330">S3 (SSE-KMS)</text>
+        <text x="485" y="449" text-anchor="middle" font-size="11" fill="#5b6475">uploads, 1 day</text>
+        <path d="M570 376 C 560 392, 548 400, 540 412" fill="none" stroke="#5b6475" stroke-width="1.3" marker-end="url(#p)"/>
+        <path d="M562 370 C 470 440, 410 470, 390 498" fill="none" stroke="#5b6475" stroke-width="1.3" marker-end="url(#p)"/>
+        <text x="790" y="470" font-size="11" fill="#5b6475">on: Kafka between separate services</text>
+        <text x="790" y="485" font-size="11" fill="#5b6475">off: one process, Router calls the</text>
+        <text x="790" y="500" font-size="11" fill="#5b6475">orchestrator router.yaml names</text>
       </svg>
       <h3 class="dg-h">From this demo to production</h3>
       <table class="dg-table">
