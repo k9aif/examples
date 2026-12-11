@@ -401,6 +401,20 @@
         <line x1="662" y1="210" x2="780" y2="276" stroke="#5b6475" stroke-width="1.5" marker-end="url(#d)"/>
         <text x="722" y="166" text-anchor="middle" font-size="10.5" fill="#5b6475">HTTP, LAN</text>
       </svg>
+      <h3 class="dg-h">Agent catalog</h3>
+      <p>Six agents in two squads. Each extends a K9-AIF agent class, so k9x Shield and Granite Guardian screen its input
+        and output without the agent doing anything.</p>
+      <table class="dg-table">
+        <thead><tr><th>Agent</th><th>Squad</th><th>What it does</th><th>Model</th><th>Runs when</th><th>Extends</th></tr></thead>
+        <tbody>
+          <tr><td><b>ParseAgent</b></td><td>document_intake</td><td>reads the document into text and tables</td><td>Granite Docling V2 2B</td><td>every document</td><td><code>DoclingParser</code></td></tr>
+          <tr><td><b>ExtractAgent</b></td><td>document_intake</td><td>extracts the fields as JSON, from the page image and Docling's text</td><td>Granite Vision 5.0 4B</td><td>every document</td><td><code>BaseAgent</code></td></tr>
+          <tr><td><b>VerifyAgent</b></td><td>document_intake</td><td>transcribes the page on its own, without Docling's text, for the second reading</td><td>Granite Vision 5.0 4B</td><td>handwritten samples and uploads (no recorded values)</td><td><code>BaseAgent</code></td></tr>
+          <tr><td><b>ReadPagesAgent</b></td><td>embedding_squad</td><td>reads every page of the packet so its text can be screened before indexing</td><td>Granite Docling V2 2B</td><td>indexing, when the packet is not pre-screened</td><td><code>DoclingParser</code></td></tr>
+          <tr><td><b>IndexPagesAgent</b></td><td>embedding_squad</td><td>indexes the page images; refuses pages that were not screened</td><td>Granite Embedding 748M</td><td>indexing, once at start</td><td><code>BaseAgent</code></td></tr>
+          <tr><td><b>FindPagesAgent</b></td><td>embedding_squad</td><td>ranks the packet's pages for a question</td><td>Granite Embedding 748M</td><td>every Find pages question</td><td><code>BaseAgent</code></td></tr>
+        </tbody>
+      </table>
       <h3 class="dg-h">K9-AIF pieces it uses</h3>
       <table class="dg-table">
         <thead><tr><th>Piece</th><th>What it does here</th></tr></thead>
