@@ -129,6 +129,9 @@
     .dg-table tr.planned td { color: var(--text-3); }
     .dg-table b.kind { font-weight: 700; white-space: nowrap; }
     .fp-res .btn { font-size: 13px; padding: 5px 11px; }
+    .dg-steps-list { margin: 6px 0 16px; padding-left: 20px; color: var(--text-2); }
+    .dg-steps-list li { margin: 4px 0; }
+    .dg-steps-list b { color: var(--ink); font-weight: 600; }
     .dg-hosts { margin: 10px 0 0; font-size: 13px; color: var(--text-3); }
     .dg-hosts b { color: var(--text-2); font-weight: 600; }
     .dg-flow { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 4px; margin-top: 14px; width: 100%; }
@@ -448,15 +451,13 @@
     <div id="tab-arch" class="dg-arch" hidden>
       <div class="dg-versions" id="versions">Versions: loading…</div>
       <h2>Workflow: the K9-AIF framework and its components</h2>
-      <p>The page puts each job in a queue (one runs, at most five wait, one per visitor). Every request enters through the
-        <b>Router</b> (K9EventRouter, <code>router.yaml</code>, messaging off: everything runs in one process, so the Router calls
-        the orchestrator directly, no Kafka). A job goes to the <b>IntakeOrchestrator</b>, which knows only its squad. The <b>document_intake</b> squad runs up to three agents in
-        order: Granite Docling reads, Granite Vision extracts, and where there is no ground truth (handwriting, uploads)
-        Granite Vision reads the page a second time so the two readings can be graded. On the Find pages tab, the
-        <b>EmbeddingOrchestrator</b> runs the <b>embedding_squad</b>: once, Granite Docling reads each page of a 40-page
-        packet and k9x Shield and Granite Guardian screen the text before Granite Embedding indexes it; then each question
-        ranks the pages. Every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what
-        comes out, without the agent doing anything.</p>
+      <ul class="dg-steps-list">
+        <li><b>Job queue:</b> one job runs, at most five wait, one per visitor.</li>
+        <li><b>Router:</b> every request enters here (K9EventRouter, <code>router.yaml</code>, messaging off: one process, so it calls the orchestrator directly, no Kafka).</li>
+        <li><b>IntakeOrchestrator → document_intake squad:</b> Granite Docling reads, Granite Vision extracts. With no ground truth (handwriting, uploads), Vision reads the page a second time so the two readings can be graded.</li>
+        <li><b>EmbeddingOrchestrator → embedding_squad</b> (Find pages): the packet is screened and indexed once; each question then ranks the pages.</li>
+        <li><b>Governance:</b> every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what comes out, without the agent doing anything.</li>
+      </ul>
       <svg viewBox="0 0 1060 620" role="img" aria-label="Architecture: browser, PowerAI (RTX 5090 workstation) container with queue, orchestrators and two squads; Mac mini with Granite Docling and Granite Vision; PowerAI GPU with Granite Guardian and Granite Embedding" font-family="Inter, -apple-system, sans-serif">
         <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6475"/></marker><marker id="aT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f8b8d"/></marker><marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f55a4"/></marker><marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b4fbb"/></marker><marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f9d55"/></marker><marker id="aA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e0a84a"/></marker></defs>
         <rect x="20" y="250" width="120" height="70" rx="10" fill="#f6f8fb" stroke="#c9d1de"/>
