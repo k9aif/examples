@@ -577,7 +577,7 @@
           <tr><td>Router</td><td>K9EventRouter, <code>router.yaml</code> with messaging: off: every request enters here, all in one process, no Kafka</td><td>K9EventRouter in the web tasks: <code>admit()</code> signs the identity; <code>router.messaging: on</code> publishes each request to its Amazon MSK (Kafka) domain topic</td></tr>
           <tr><td>Job queue</td><td>in memory, 1 running, 5 waiting</td><td>the MSK topics themselves; orchestrator workers consume them; quotas per user and per tenant</td></tr>
           <tr><td>Orchestration</td><td>inside the web process</td><td>separate workers running IntakeOrchestrator, unchanged; scale on queue depth</td></tr>
-          <tr><td>Granite models</td><td>Mac mini (Docling, Vision), RTX 5090 (Guardian, Embedding)</td><td>vLLM GPU pools, one per model, so a burst of documents can't starve Guardian</td></tr>
+          <tr><td>Granite models</td><td>Mac mini (Docling, Vision), PowerAI (Guardian, Embedding)</td><td>vLLM GPU pools, one per model, so a burst of documents can't starve Guardian</td></tr>
           <tr><td>Human review</td><td>a red "HIL review" flag</td><td>a rules step raises RequiresHIL; the orchestrator publishes the review to MSK topic <code>hil.requests.&lt;queue&gt;</code> (K9X HIL task, <code>k9x.hil.task/v1</code>, document attached); the decision returns on <code>hil.replies.*</code> through the Router</td></tr>
           <tr><td>Secrets and monitoring</td><td>.env, logs</td><td>AWS Secrets Manager; CloudWatch and OpenTelemetry traces per job</td></tr>
         </tbody>
