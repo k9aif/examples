@@ -126,7 +126,8 @@
     .fp-res { margin-top: 18px; }
     .fp-note { color: var(--text-3); font-size: 13.5px; }
     .dg-table .fp-c { text-align: center; width: 56px; color: #1f9d55; font-weight: 700; }
-    .dg-table tr.planned td { color: var(--text-3); } .dg-table tr.planned td.fp-c { color: #8fd3ad; }
+    .dg-table tr.planned td { color: var(--text-3); }
+    .dg-table b.kind { font-weight: 700; white-space: nowrap; }
     .fp-res .btn { font-size: 13px; padding: 5px 11px; }
     .dg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     .dg-table th { text-align: left; font-weight: 600; color: var(--text-3); border-bottom: 2px solid var(--line-2); padding: 7px 10px; }
@@ -555,21 +556,23 @@
       <p>Which part does what, on the sample <b>Invoice INV-7101, Acme Supplies</b>. OCR turns pixels into text;
         NLP decides what the text means. Pure OCR gives "Total due" and "$963.00" as two strings: pairing them,
         and naming the pair <code>total_amount</code>, is the NLP part.</p>
+      <p class="fp-note" style="margin:4px 0 0"><b>OCR</b>: pixels into text. <b>NLP</b>: what the text means. <b>Check</b>: code that verifies, nothing to understand.
+        An agent that needs a model reaches it only through <code>llm_invoke</code> (or the embedding contract); some NLP needs no model at all.</p>
       <table class="dg-table">
-        <thead><tr><th>Task</th><th>Model</th><th class="fp-c">OCR</th><th class="fp-c">NLP</th><th>Notes (on INV-7101 unless said)</th></tr></thead>
+        <thead><tr><th>Task</th><th>Done by</th><th>Calls</th><th>Kind</th><th>Notes (on INV-7101 unless said)</th></tr></thead>
         <tbody>
-          <tr><td>Find the pages</td><td>Granite Embedding 748M Vision R2</td><td class="fp-c"></td><td class="fp-c">✓</td><td>fax packet: page 22 <i>is</i> an invoice; the cover letter only mentions invoices (semantic retrieval)</td></tr>
-          <tr><td>Read the page</td><td>Granite Docling V2 2B</td><td class="fp-c">✓</td><td class="fp-c"></td><td>pixels → text in reading order and the line-item table: "Total due" and "$963.00" in one row</td></tr>
-          <tr><td>Screen for patterns</td><td>k9x Shield (code)</td><td class="fp-c"></td><td class="fp-c">✓</td><td>phrases that steer a payment or instruct a model; none on INV-7101; PSN-01 stops here</td></tr>
-          <tr><td>Judge the meaning</td><td>Granite Guardian 8B</td><td class="fp-c"></td><td class="fp-c">✓</td><td>is this text safe to act on? on every agent's input and output, fail closed</td></tr>
-          <tr><td>Name the values (NER)</td><td>Granite Vision 5.0 4B</td><td class="fp-c">✓</td><td class="fp-c">✓</td><td>reads the page image (OCR's job) and maps it to the schema (NLP's job) in one step: "Total due $963.00" → <code>total_amount: 963.00</code>, "Tax ID: 31-4455120" → <code>seller_tax_id</code>, the table → 3 line items</td></tr>
-          <tr><td>Check the shape</td><td>K9JsonOutputFilter (code)</td><td class="fp-c"></td><td class="fp-c"></td><td>the answer must be a JSON object, or the step fails</td></tr>
-          <tr><td>Eval</td><td>no model</td><td class="fp-c"></td><td class="fp-c"></td><td>11 of 11 fields equal the sample's ground truth</td></tr>
-          <tr><td>Decide</td><td>business rules (code)</td><td class="fp-c"></td><td class="fp-c"></td><td>312.00 + 324.00 + 264.00 = 900.00; 900.00 + 63.00 = 963.00 → straight through</td></tr>
-          <tr class="planned"><td>Normalize</td><td>Pydantic types (code)</td><td class="fp-c"></td><td class="fp-c">✓</td><td><i>planned</i>: "Nov 18, 2026" and "2026-11-18" → one date; money → amount + currency</td></tr>
-          <tr class="planned"><td>Link to what is known</td><td>vendor master lookup (code)</td><td class="fp-c"></td><td class="fp-c">✓</td><td><i>planned</i>: is the vendor, the PO, the bank account on file? stops PSN-03</td></tr>
-          <tr class="planned"><td>Connect the documents</td><td>a Granite text model</td><td class="fp-c"></td><td class="fp-c">✓</td><td><i>planned</i>: credit memo CM-3307 reduces INV-7102; PO ↔ packing slip ↔ invoice</td></tr>
-          <tr class="planned"><td>Read free text</td><td>a Granite text model</td><td class="fp-c"></td><td class="fp-c">✓</td><td><i>planned</i>: what a letter asks for; a contract clause's obligation ("payment is due thirty days…")</td></tr>
+          <tr><td>Find the pages</td><td>FindPagesAgent</td><td>Granite Embedding 748M Vision R2 (embedding contract)</td><td><b class="kind">NLP</b></td><td>fax packet: page 22 <i>is</i> an invoice; the cover letter only mentions invoices</td></tr>
+          <tr><td>Read the page</td><td>ParseAgent</td><td>Granite Docling V2 2B (Docling Serve)</td><td><b class="kind">OCR</b></td><td>pixels → text in reading order and the line-item table: "Total due" and "$963.00" in one row</td></tr>
+          <tr><td>Screen for patterns</td><td>k9x Shield, around every agent</td><td>no model: pattern checks in code</td><td><b class="kind">NLP, no model</b></td><td>phrases that steer a payment or instruct a model; none on INV-7101; PSN-01 stops here</td></tr>
+          <tr><td>Judge the meaning</td><td>Granite Guardian, around every agent</td><td>Granite Guardian 8B</td><td><b class="kind">NLP</b></td><td>is this text safe to act on? every agent's input and output, fail closed</td></tr>
+          <tr><td>Name the values (NER)</td><td>ExtractAgent</td><td>Granite Vision 5.0 4B, through <code>llm_invoke</code></td><td><b class="kind">OCR + NLP</b></td><td>reads the page image and maps it to the schema in one step: "Total due $963.00" → <code>total_amount: 963.00</code>, "Tax ID: 31-4455120" → <code>seller_tax_id</code>, the table → 3 line items</td></tr>
+          <tr><td>Check the shape</td><td>K9JsonOutputFilter, on ExtractAgent's output</td><td>no model</td><td><b class="kind">check</b></td><td>the answer must be a JSON object, or the step fails</td></tr>
+          <tr><td>Eval</td><td>the app, after the flow</td><td>no model</td><td><b class="kind">check</b></td><td>11 of 11 fields equal the sample's ground truth</td></tr>
+          <tr><td>Decide</td><td>business rules</td><td>no model</td><td><b class="kind">check</b></td><td>312.00 + 324.00 + 264.00 = 900.00; 900.00 + 63.00 = 963.00 → straight through</td></tr>
+          <tr class="planned"><td>Normalize</td><td>after ExtractAgent</td><td>no model: Pydantic types</td><td><b class="kind">NLP, no model</b></td><td><i>planned</i>: "Nov 18, 2026" and "2026-11-18" → one date; money → amount + currency</td></tr>
+          <tr class="planned"><td>Link to what is known</td><td>the orchestrator, through <code>BaseDataAdapter</code></td><td>no model: vendor master lookup</td><td><b class="kind">NLP, no model</b></td><td><i>planned</i>: is the vendor, the PO, the bank account on file? stops PSN-03</td></tr>
+          <tr class="planned"><td>Connect the documents</td><td>an agent</td><td>a Granite text model, through <code>llm_invoke</code></td><td><b class="kind">NLP</b></td><td><i>planned</i>: credit memo CM-3307 reduces INV-7102; PO ↔ packing slip ↔ invoice</td></tr>
+          <tr class="planned"><td>Read free text</td><td>an agent</td><td>a Granite text model, through <code>llm_invoke</code></td><td><b class="kind">NLP</b></td><td><i>planned</i>: what a letter asks for; a contract clause's obligation</td></tr>
         </tbody>
       </table>
       <p style="margin-top:14px"><b>For complex forms, NER is a must.</b> An invoice has a few familiar labels. A complex form has
