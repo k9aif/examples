@@ -33,6 +33,7 @@ What changes is where each part runs and which K9-AIF building block backs it.
 | Granite Vision 5.0 4B | MLX server on the Mac mini | vLLM GPU pods, OpenAI-compatible API (the app's `.env` only changes host) |
 | Guardian model | Granite Guardian 8B on Ollama | Granite Guardian on vLLM GPU pods (or another guardian model the organisation runs); fail closed |
 | Human review | red "HIL review" flag | `RequiresHIL` from a rules step (K9-AIF `K9RulesAgent`); the orchestrator publishes the K9X HIL task (`k9x.hil.task/v1`, S3 document attached) to MSK topic `hil.requests.<queue>`; the decision returns on `hil.replies.*` through the Router |
+| Paused HIL flows | (none: the demo only flags) | Amazon RDS PostgreSQL, `hil_pending` (`RoutingStateStore` on `PostgresDatabaseStorage`), shared by the orchestrators (write when a flow pauses) and the Router (finds and claims it by `correlation_id` when the decision arrives); not Redis: a review can wait days |
 | Secrets | `.env` | AWS Secrets Manager (`AwsSecretAdapter`) |
 | Monitoring | logs | CloudWatch (`CloudWatchMonitor`), OpenTelemetry traces per job (`OTelMonitor`) |
 
@@ -52,6 +53,7 @@ cloud "AWS account, one VPC, private subnets" {
   queue "Amazon MSK (Kafka)\nhil.requests.<queue>" as hq
   node "ECS Fargate: orchestrator workers\n(IntakeOrchestrator, squad, agents,\nk9x Shield)" as orch
   database "ElastiCache Redis\nsessions, results (TTL)" as redis
+  database "Amazon RDS PostgreSQL\nhil_pending (paused flows)" as pg
   storage "S3 (SSE-KMS)\nuploads, 1-day lifecycle" as s3
   node "EKS GPU node group (g6 / g6e)" as gpu {
     component "Docling Serve (CPU pods)" as dsrv
@@ -75,6 +77,8 @@ orch --> vvis : page image + text
 orch --> vgrd : screen every agent's in and out
 orch --> redis : result
 orch --> hq : review task (RequiresHIL)
+orch --> pg : pause
+rtr --> pg : resume by correlation_id
 hq --> hil
 @enduml
 ```
