@@ -459,7 +459,7 @@
       <ul class="dg-steps-list">
         <li><b>Job queue:</b> one job runs, at most five wait, one per visitor.</li>
         <li><b>Router:</b> every request enters here (K9EventRouter, <code>router.yaml</code>, messaging off: one process, so it calls the orchestrator directly, no Kafka).</li>
-        <li><b>IntakeOrchestrator → document_intake squad:</b> Granite Docling reads, and Granite Vision always extracts the fields. In this demo, the sample invoices come from our own sample dataset with their correct values recorded, so each extraction is checked against them. The handwritten samples and uploads have none, so Vision additionally transcribes the page on its own, without Docling's text, and the two readings, Docling's and Vision's, are compared word by word. An upload is treated like a production document: it has no recorded values, so it always gets this second reading.</li>
+        <li><b>IntakeOrchestrator → document_intake squad:</b> Granite Docling reads, and Granite Vision always extracts the fields. In this demo, the sample invoices come from our own sample dataset with their correct values recorded, so each extraction is checked against them. Documents with no recorded values (the handwritten samples, uploads, and packet pages other than the invoices) have none, so Vision additionally transcribes the page on its own, without Docling's text, and the two readings, Docling's and Vision's, are compared word by word. An upload is treated like a production document: it has no recorded values, so it always gets this second reading.</li>
         <li><b>EmbeddingOrchestrator → embedding_squad</b> (Find pages): the packet is screened and indexed once; each question then ranks the pages.</li>
         <li><b>Governance:</b> every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what comes out, without the agent doing anything.</li>
         <li><b>Agents:</b> what each of the six does, its model and when it runs: <a href="#agent-catalog" data-scroll="agent-catalog">Agent catalog</a>.</li>
@@ -622,7 +622,7 @@
           <tr><td><b class="kind">OCR</b></td><td>Read the page</td><td>ParseAgent</td><td>Granite Docling V2 2B</td><td>pixels → text in reading order and the line-item table: "Total due" and "$963.00" in one row</td></tr>
           <tr><td><b class="kind">NLP</b></td><td>Classify the pages (classification)</td><td>FindPagesAgent</td><td>Granite Embedding 748M Vision R2</td><td>which pages are invoices? the question and each page image become vectors in one space; the closest pages answer. Page 22 <i>is</i> an invoice; the cover letter only mentions invoices</td></tr>
           <tr><td><b class="kind">NLP</b></td><td>Extract the fields (information extraction, NER)</td><td>ExtractAgent</td><td>Granite Vision 5.0 4B</td><td>"Total due $963.00" → <code>total_amount: 963.00</code>; "Tax ID: 31-4455120" → <code>seller_tax_id</code>; the table → 3 line items. Vision also reads the page image, so it does part of OCR's job in the same step</td></tr>
-          <tr><td><b class="kind">OCR</b></td><td>Read the page again (second reading)</td><td>VerifyAgent</td><td>Granite Vision 5.0 4B</td><td>handwritten samples and uploads only: transcribes the image alone, without Docling's text, so its reading can be compared with Docling's</td></tr>
+          <tr><td><b class="kind">OCR</b></td><td>Read the page again (second reading)</td><td>VerifyAgent</td><td>Granite Vision 5.0 4B</td><td>documents with no recorded values only (handwritten samples, uploads, non-invoice packet pages): transcribes the image alone, without Docling's text, so its reading can be compared with Docling's</td></tr>
           <tr class="planned"><td><b class="kind">NLP</b></td><td>Normalize</td><td>(planned)</td><td>no model: Pydantic types</td><td>"Nov 18, 2026" and "2026-11-18" → one date; money → amount + currency</td></tr>
           <tr class="planned"><td><b class="kind">NLP</b></td><td>Link to what is known (entity linking)</td><td>(planned)</td><td>no model: vendor master lookup</td><td>is the vendor, the PO, the bank account on file? stops PSN-03</td></tr>
           <tr class="planned"><td><b class="kind">NLP</b></td><td>Connect the documents (relation extraction)</td><td>(planned)</td><td>a Granite text model</td><td>credit memo CM-3307 reduces INV-7102; PO ↔ packing slip ↔ invoice</td></tr>
@@ -781,7 +781,7 @@
           <tr><td>Quality checks</td>
             <td><ul class="dg-cell-list">
               <li>sample invoices checked against their recorded correct values</li>
-              <li>a second reading for handwritten samples and uploads</li>
+              <li>a second reading for documents with no recorded values (handwritten samples, uploads, non-invoice packet pages)</li>
             </ul></td>
             <td><b class="dg-sub">Non-prod (testing)</b><ul class="dg-cell-list">
               <li><b>test set with recorded correct values:</b> re-run before every release (a model, prompt or rule change)</li>
