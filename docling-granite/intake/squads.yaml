@@ -16,7 +16,8 @@ squads:
     agents: [ReadPagesAgent, IndexPagesAgent, FindPagesAgent]
     flow:
       # Granite Docling reads every page; its text is screened (k9x Shield, Granite Guardian) on the way out and
-      # again before the next step, so Granite Embedding indexes only pages whose text passed.
-      - {agent: ReadPagesAgent, result_key: read, when: {key: action, eq: index}}
+      # again before the next step, so Granite Embedding indexes only pages whose text passed. Skipped (screen:
+      # false) only for a pre-screened packet whose every page still matches its SHA-256 (intake/prescreen.py).
+      - {agent: ReadPagesAgent, result_key: read, when: {key: screen, eq: true}}
       - {agent: IndexPagesAgent, result_key: index, when: {key: action, eq: index}}
       - {agent: FindPagesAgent, result_key: find, when: {key: action, eq: search}}

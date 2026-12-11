@@ -14,7 +14,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENTS_DIR = Path(__file__).resolve().parent / "agents"
@@ -89,11 +89,32 @@ def packet_truth() -> Dict[str, Any]:
     return json.loads((PACKET / "truth.json").read_text())
 
 
-def index_packet() -> Dict[str, Any]:
-    """Index the 40-page packet through the governed embedding_squad: Granite Docling reads each page, k9x Shield and
-    Granite Guardian screen the text, Granite Embedding indexes the pages. Blocked: nothing is indexed."""
-    images = [str(ROOT / "samples" / p["image"]) for p in packet_truth()["pages"]]
-    return route("docling.packet.index", {"action": "index", "collection": PACKET_COLLECTION, "page_images": images})
+def packet_images() -> List[str]:
+    return [str(ROOT / "samples" / p["image"]) for p in packet_truth()["pages"]]
+
+
+def index_packet(force_screen: bool = False) -> Dict[str, Any]:
+    """Index the 40-page packet through the governed embedding_squad (Router -> EmbeddingOrchestrator).
+
+    The packet is static and was pre-screened (intake/prescreen.py): when every page's SHA-256 matches the screening
+    record, the read-and-screen step is skipped and the pages are only indexed. With no record, or any page added,
+    removed or changed, Granite Docling reads every page and k9x Shield and Granite Guardian screen the text first;
+    a refusal stops the flow and nothing is indexed."""
+    from .prescreen import verify
+    images = packet_images()
+    status, changed = ("forced", []) if force_screen else verify(packet_truth().get("screening"), images)
+    screen = status != "verified"
+    payload: Dict[str, Any] = {"action": "index", "screen": screen, "collection": PACKET_COLLECTION,
+                               "page_images": images}
+    if not screen:
+        rec = packet_truth()["screening"]
+        payload["prescreened"] = {"verified": True, "pages": len(images), "screened_at": rec["screened_at"]}
+    out = route("docling.packet.index", payload)
+    out["prescreen"] = {"status": status, "changed": changed[:10]}
+    if not screen:
+        rec = packet_truth()["screening"]
+        out["prescreen"].update(screened_at=rec["screened_at"], screened_by=rec.get("screened_by", []))
+    return out
 
 
 def search_pages(question: str, top_k: int = 5) -> Dict[str, Any]:

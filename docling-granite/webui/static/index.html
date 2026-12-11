@@ -386,6 +386,9 @@
         somewhere in the middle. Reading all 40 pages with Granite Docling and Granite Vision would take several minutes on this demo's hardware.
         <b>Granite Embedding 748M Vision R2</b> looks at each page's image once (an index), then finds the pages that
         answer a question in milliseconds, so only those pages are read. It runs on PowerAI's RTX 5090.</p>
+      <p class="fp-note">This demo's packet is static, so it was pre-screened once with k9x Shield and Granite Guardian, and the
+        screening is recorded with a SHA-256 fingerprint of every page. At start the fingerprints are checked: if every page
+        matches, it is indexed directly; if any page changed, the whole packet is screened again before it is indexed.</p>
       <p class="fp-note" id="fp-index">Indexing the packet…</p>
       <div class="fp-q" id="fp-q" role="group" aria-label="Questions"></div>
       <div id="fp-res" class="fp-res"></div>
@@ -410,8 +413,9 @@
         (multi-vector late interaction, 128 dimensions per token, 144 to 720 visual tokens a page).
         <sup>2</sup> Measured in this demo, December 2026 (PowerAI, NVIDIA RTX 5090).
         <sup>3</sup> Estimate, worked out from the model card's numbers; not measured separately.</p>
-      <p class="fp-note" style="margin-top:16px">Fictional packet, built for this demo. Before indexing, Granite Docling read every page and k9x Shield and
-        Granite Guardian screened the text (ReadPagesAgent, IndexPagesAgent). Each question goes through FindPagesAgent:
+      <p class="fp-note" style="margin-top:16px">Fictional packet, built for this demo. Its pages were screened before they were indexed: Granite Docling read
+        every page and k9x Shield and Granite Guardian screened the text (ReadPagesAgent), once, recorded with each page's
+        SHA-256 (intake/prescreen.py). Each question goes through FindPagesAgent:
         k9x Shield and Granite Guardian screen the question and the answer.
         The questions describe what the page shows ("a purchase order form"), its title, layout and fields, which is what a visual retriever matches.</p>
     </div>
@@ -885,15 +889,22 @@
     fetch("api/packet").then(function (r) { return r.json(); }).then(function (d) {
       PACKET = d;
       var ix = d.index || {};
+      var pre = ix.prescreen || {};
       $("fp-index").innerHTML = ix.ready
-        ? "Packet screened and indexed once: <b>" + ix.pages + " pages</b>" + (ix.seconds ? " in " + Math.round(ix.seconds) + " s" : "") +
-          " (Granite Docling read each page, k9x Shield and Granite Guardian screened the text, then Granite Embedding indexed it" +
-          (ix.ms ? " in " + (ix.ms / 1000).toFixed(1) + " s" : "") + "). Pick a question."
+        ? (pre.status === "verified"
+            ? "Packet indexed: <b>" + ix.pages + " pages</b>" + (ix.ms ? " in " + (ix.ms / 1000).toFixed(1) + " s" : "") +
+              ". Pre-screened with k9x Shield and Granite Guardian on " + esc((pre.screened_at || "").slice(0, 10)) +
+              "; all " + ix.pages + " page fingerprints (SHA-256) verified at start. Pick a question."
+            : (pre.status === "changed"
+                ? "Pages changed since the pre-screen (" + esc((pre.changed || []).join(", ")) + "), so the whole packet was screened again: "
+                : "No pre-screen record, so the packet was screened: ") +
+              "Granite Docling read each page, k9x Shield and Granite Guardian screened the text, then Granite Embedding indexed " +
+              ix.pages + " pages" + (ix.seconds ? " in " + Math.round(ix.seconds) + " s" : "") + ". Pick a question.")
         : ix.state === "blocked"
           ? '<span style="color:#b42318"><b>Not indexed: governance refused the packet.</b> ' + esc((ix.blocked || {}).reason || "") +
             ((ix.blocked || {}).step ? " (at " + esc(ix.blocked.step) + ")" : "") + "</span>"
-          : "Screening and indexing the 40 pages: Granite Docling reads each page, k9x Shield and Granite Guardian screen the text, " +
-            "then Granite Embedding indexes it. This takes a few minutes, once. " +
+          : "Checking the packet's pre-screen record and indexing it. If any page changed since it was screened, Granite Docling " +
+            "reads it and k9x Shield and Granite Guardian screen it again first, which takes a few minutes. " +
             (ix.state === "waiting" ? '<span style="color:#b42318">(waiting for a model service)</span>' : "");
       if (!$("fp-q").children.length) {
         $("fp-q").innerHTML = d.questions.map(function (q) {

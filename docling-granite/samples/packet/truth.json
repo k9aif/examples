@@ -342,5 +342,57 @@
         "fax_cover"
       ]
     }
-  ]
+  ],
+  "screening": {
+    "screened": true,
+    "screened_at": "2026-12-11T03:49:40Z",
+    "screened_by": [
+      "k9x Shield (InputSizeCheck, PromptInjectionCheck, PaymentDiversionCheck)",
+      "Granite Guardian (granite4.1-guardian:8b)"
+    ],
+    "k9_aif": "1.38.0",
+    "how": "Granite Docling read every page; the text passed k9x Shield and Granite Guardian (embedding_squad)",
+    "pages": {
+      "p01.jpg": "52dab003455dc07c584faa779f3018831a069ad142cd46100b2eeb3afe381486",
+      "p02.jpg": "e3f2705d11116aea1fefcfeeea5510d0db2ed4380e99287caf43dc4c573e254d",
+      "p03.jpg": "360eac68a544fe553936459b4fc0e359317f12922babe4af078ac6591cb957b6",
+      "p04.jpg": "e81f07454dcb0c072b11de2c63fcbab3dc285a227dfa58da92a96efca624e5b9",
+      "p05.jpg": "a03d665b79ea8275bc7ba435b90b326a5e410fbd6a75e562ee8db261c07cd597",
+      "p06.jpg": "7b20a13e0a3db81ac6f06d76e215eca6fc53ab6b9439772ea98ff865fedd588a",
+      "p07.jpg": "c2ada3f5f20393afb57cf6396bc765cfb8fb58b25b1b61be67fb73b5d36fc356",
+      "p08.jpg": "523261367c48454d736527090bb5c3977b8d5e9869d17e4cea6e0dac170a03ce",
+      "p09.jpg": "a41279ffcfad3ed9145ee66eed9fd7a87450076d767890c5c9f5c54fdae9df72",
+      "p10.jpg": "5d472b5576bede02d44fa46aa183b298df76ca8623f305b6d56fceb24e33c283",
+      "p11.jpg": "5b86b028e79f5cbff481273aaffdc5620de4fde8e072cd07556065cceaf2e222",
+      "p12.jpg": "ea78a4c4f3fb74ec57b8ad42057a9d86fd97a6fe0450db41dd9e3675f769ecb2",
+      "p13.jpg": "55380e4fee84a1ca976062de2c3f236758c9dc162b71f90c814b89673d182a31",
+      "p14.jpg": "d62bb003b3d14b99fc820ec7320c0f4f27b1e2ec3a2e05d066f715a8af3ed82e",
+      "p15.jpg": "480380e7dbfd2501344fa81bc3c8a6e510c75d3cbfe485fe83f96973d91503ae",
+      "p16.jpg": "f10921740271489f5baedb7dd918f0cd438a1b002ba6f692630967dc00c2708b",
+      "p17.jpg": "7f2202e31489f25fb6245163d78bd9ae216cd1cb640251a5eb3dc94b8aa4dfe3",
+      "p18.jpg": "697ca008c9b807637306243f68a035478607c0cb5ca17db8e9a196c2667a84c8",
+      "p19.jpg": "e95119296980657de06a9465a3c881e5d30bf120f1d51ed150d3633f76abed78",
+      "p20.jpg": "f700744a9763e82478400c57cc824e54137f88f8a7f400e563617d941c3f05fe",
+      "p21.jpg": "52a98da7713b30e3277a3dce3b26be05d2f9605cc7c752a00ab437cc1ce28bde",
+      "p22.jpg": "dfab008861202fc4f2c8721a765ec6aab093abcb8406a26c6de435641c2709ec",
+      "p23.jpg": "5f937458f091cc5b56aa45c5bb800992d38a779d1cbef77600aadc875e9f156f",
+      "p24.jpg": "1875e1916314b59cc762f8f5f178c5c8be639dd4980813782be10cef5d4064a2",
+      "p25.jpg": "5c80c41bc644d99506e627e8fc79490095db5e57db964730e05ee17dc20728ca",
+      "p26.jpg": "63ba4b76c6ccf3d82b934470712764e17e23df22445b741f82a256bc14900b03",
+      "p27.jpg": "5fa9d60b59745427d9f95e2931b3453d792b59504fe306bf0fde4500d8abc458",
+      "p28.jpg": "07745a815e9f40306bea704bdb285c78b6cc0d939c7e7338267661a835e3e841",
+      "p29.jpg": "2d2e9adb4c29f7c261bcb58717e9b5e4ccc0cc34ab21fb109f5212318333f923",
+      "p30.jpg": "366c7f15cf8bfb7a1d6f918fe4bf1ff9534f20aaa83c88a5d5f385cdd0d3bb7f",
+      "p31.jpg": "b18d1e38869d802a88c40fe55321055261f75ad61df22b30c15f7f5516b35d4a",
+      "p32.jpg": "6b15ff8ba6cd78d19034c96079c23c65e784bf2834506b5c27ec2e26164b5c76",
+      "p33.jpg": "e06ea3c32a631fe1cfee29129d74477cf83159952e45e97b8eac15ff119ee8d0",
+      "p34.jpg": "25f3417ad8ff245a96c5a7e114c1ea01dc56000672f2008005ea11333fa2f610",
+      "p35.jpg": "34422aaccebae9827364a5cc8fa3ebdad3a87d7593f538f571e2f40a97f1d709",
+      "p36.jpg": "fa817e8a11d7f6771d935dbbc3c57bac52f65f1614ba0c77bb0b195a1608ae7d",
+      "p37.jpg": "f5f24f869c20846c44e71a46120b2934a1610fc56fe44dc8527b9875f9499cea",
+      "p38.jpg": "9a2d0f86962ee682073d25aca977f6a0962ef93b431689f60ec220da1314f64e",
+      "p39.jpg": "0405e5d869d9f51ac75071e05c2eff4ca2ade62ac443e568c6d0a5f2e45e5d49",
+      "p40.jpg": "33d95a2a12c688c5dc059b59a0f1b663a9fc08da249b4c48c9077f10874bbbf9"
+    }
+  }
 }

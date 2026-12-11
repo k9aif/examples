@@ -110,16 +110,22 @@ class ReadPagesAgent(DoclingParser):
 
 
 class IndexPagesAgent(BaseAgent):
-    """Granite Embedding indexes the packet's page images under a collection name. Runs only after ReadPagesAgent:
-    its input carries every page's text, which governance screens before this step starts."""
+    """Granite Embedding indexes the packet's page images under a collection name. Only screened pages: read and
+    screened by ReadPagesAgent in this run (governance screens its output and this step's input), or a static packet
+    pre-screened with every page's SHA-256 verified at start-up (intake/prescreen.py)."""
 
     layer = "IndexPagesAgent"
 
     def execute(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         from .page_index import GraniteEmbeddingService
+        n = len(payload["page_images"])
         read = payload.get("read") or {}
-        if len(read.get("pages") or []) != len(payload["page_images"]):
-            raise RuntimeError("IndexPagesAgent: not every page was read and screened first")
+        pre = payload.get("prescreened") or {}
+        screened_now = len(read.get("pages") or []) == n
+        prescreened = pre.get("verified") is True and pre.get("pages") == n
+        if not (screened_now or prescreened):
+            # never index pages nobody screened: screened in this run, or pre-screened with every page verified
+            raise RuntimeError("IndexPagesAgent: pages were neither screened in this run nor verifiably pre-screened")
         done = GraniteEmbeddingService(self.config).index_pages(payload["collection"],
                                                                 [Path(p) for p in payload["page_images"]])
         return {"pages": done["pages"], "ms": done["ms"]}

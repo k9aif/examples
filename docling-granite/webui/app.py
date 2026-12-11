@@ -250,7 +250,7 @@ def _index_packet() -> None:
     if getattr(_index_packet, "_running", False):
         return
     _index_packet._running = True
-    _PACKET.update(ready=False, state="screening", error=None, blocked=None)
+    _PACKET.update(ready=False, state="indexing", error=None, blocked=None)
     try:
         for attempt in range(30):                    # Docling Serve or the embedding service may still be starting
             try:
@@ -265,7 +265,7 @@ def _index_packet() -> None:
                 return
             idx = r.get("index") or {}
             _PACKET.update(ready=True, state="ready", pages=idx.get("pages", 0), ms=idx.get("ms"), seconds=r.get("seconds"),
-                           read_s=(r.get("read") or {}).get("seconds"), error=None)
+                           read_s=(r.get("read") or {}).get("seconds"), prescreen=r.get("prescreen"), error=None)
             return
     finally:
         _index_packet._running = False
