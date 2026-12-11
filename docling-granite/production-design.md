@@ -24,14 +24,15 @@ What changes is where each part runs and which K9-AIF building block backs it.
 | Page and API | one container on PowerAI | ECS Fargate service behind an Application Load Balancer, 2+ tasks across availability zones |
 | Edge | Cloudflare Tunnel | CloudFront + AWS WAF (rate limits, bot control, size limits) |
 | Users and sessions | anonymous cookie, fingerprint shown | sign-in through the organisation's identity provider (Cognito or OIDC: K9-AIF `OIDCAuthenticator`); sessions in ElastiCache Redis (`RedisSessionStore`) |
-| Job queue | in memory, 1 running, 5 waiting | Amazon MSK (Kafka) topics through `K9EventRouter` (the framework's Router), or SQS for a simpler start; per-user and per-tenant quotas |
+| Router | (the demo calls its orchestrators directly today; planned: `K9EventRouter` with `router.messaging: off`, all in one process) | `K9EventRouter` in the web tasks: every request enters here, `admit()` signs the identity; `router.yaml` with `messaging: on` publishes to the route's Amazon MSK (Kafka) domain topic |
+| Job queue | in memory, 1 running, 5 waiting | the MSK domain topics; orchestrator workers consume them; per-user and per-tenant quotas |
 | Orchestration | in the web process | separate ECS service of orchestrator workers consuming the queue (`IntakeOrchestrator`, unchanged); scale on queue depth |
 | Uploaded documents | job folder, deleted after the job | S3 bucket, SSE-KMS, lifecycle rule deletes after 1 day; documents travel as S3 links (`S3ObjectStorageAdapter`, large-event links) |
 | Results | memory, 1 hour | ElastiCache Redis with a TTL (results), plus the caller's own system of record if it keeps them |
 | Granite Docling V2 2B | Docling Serve on the Mac mini | Docling Serve (CPU pods: layout, orchestration) calling Granite Docling on vLLM GPU pods |
 | Granite Vision 5.0 4B | MLX server on the Mac mini | vLLM GPU pods, OpenAI-compatible API (the app's `.env` only changes host) |
 | Guardian model | Granite Guardian 8B on Ollama | Granite Guardian on vLLM GPU pods (or another guardian model the organisation runs); fail closed |
-| Human review | red "HIL review" flag | `RequiresHIL` from a rules step (K9-AIF `K9RulesAgent`) -> K9X HIL task (`k9x.hil.task/v1`) with the S3 document attached |
+| Human review | red "HIL review" flag | `RequiresHIL` from a rules step (K9-AIF `K9RulesAgent`); the orchestrator publishes the K9X HIL task (`k9x.hil.task/v1`, S3 document attached) to MSK topic `hil.requests.<queue>`; the decision returns on `hil.replies.*` through the Router |
 | Secrets | `.env` | AWS Secrets Manager (`AwsSecretAdapter`) |
 | Monitoring | logs | CloudWatch (`CloudWatchMonitor`), OpenTelemetry traces per job (`OTelMonitor`) |
 
@@ -46,7 +47,9 @@ node "CloudFront + AWS WAF" as edge
 cloud "AWS account, one VPC, private subnets" {
   node "ALB" as alb
   node "ECS Fargate: web/API (2+ tasks)" as web
-  queue "Amazon MSK (Kafka) or SQS\njob topics" as q
+  node "Router (K9EventRouter)\nadmit(), router.yaml\nmessaging: on" as rtr
+  queue "Amazon MSK (Kafka)\ndomain topics" as q
+  queue "Amazon MSK (Kafka)\nhil.requests.<queue>" as hq
   node "ECS Fargate: orchestrator workers\n(IntakeOrchestrator, squad, agents,\nk9x Shield)" as orch
   database "ElastiCache Redis\nsessions, results (TTL)" as redis
   storage "S3 (SSE-KMS)\nuploads, 1-day lifecycle" as s3
@@ -63,14 +66,16 @@ edge --> alb
 alb --> web
 web --> redis
 web --> s3 : upload
-web --> q : job event
+web --> rtr : call
+rtr --> q : publish
 q --> orch
 orch --> dsrv : convert
 dsrv --> vdoc : page images
 orch --> vvis : page image + text
 orch --> vgrd : screen every agent's in and out
 orch --> redis : result
-orch --> hil : review task (RequiresHIL)
+orch --> hq : review task (RequiresHIL)
+hq --> hil
 @enduml
 ```
 
@@ -119,7 +124,7 @@ The models are the expensive, slow part, so they are sized on their own, apart f
 ## 7. Order of work
 
 1. Containers for the web/API and the orchestrator workers (today's code, split in two processes).
-2. Queue (MSK or SQS) and Redis in place of the in-memory queue and results; S3 in place of job folders.
+2. The Router with `router.messaging: on` and MSK topics; Redis in place of the in-memory results; S3 in place of job folders.
 3. vLLM GPU pools for the three Granite models; load tests; autoscaling policies.
 4. Sign-in (OIDC), signed identity, quotas.
 5. Business rules as a rules step (`K9RulesAgent`) raising `RequiresHIL`; K9X HIL connected.
@@ -128,6 +133,6 @@ The models are the expensive, slow part, so they are sized on their own, apart f
 ## Open questions
 
 1. Expected volume and peak concurrency (sizes the GPU pools).
-2. MSK (Kafka, the framework's native path) or SQS to start?
+2. One Router process per web task, or a separate Router service? (`router.messaging: on` either way in production.)
 3. Self-hosted Granite Guardian, or the organisation's own guardrail service?
 4. How long may documents and results be kept, and where must they stay (region, tenancy)?
