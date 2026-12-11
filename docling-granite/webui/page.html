@@ -276,7 +276,7 @@
       <ul class="dg-steps-list">
         <li><b>Job queue:</b> one job runs, at most five wait, one per visitor.</li>
         <li><b>Router:</b> every request enters here (K9EventRouter, <code>router.yaml</code>, messaging off: one process, so it calls the orchestrator directly, no Kafka).</li>
-        <li><b>IntakeOrchestrator → document_intake squad:</b> Granite Docling reads, Granite Vision extracts. With no ground truth (handwriting, uploads), Vision reads the page a second time so the two readings can be graded.</li>
+        <li><b>IntakeOrchestrator → document_intake squad:</b> Granite Docling reads, Granite Vision extracts. With no ground truth (handwriting, uploads), Granite Vision also transcribes the page on its own, without Docling's text, and the two readings, Docling's and Vision's, are compared word by word.</li>
         <li><b>EmbeddingOrchestrator → embedding_squad</b> (Find pages): the packet is screened and indexed once; each question then ranks the pages.</li>
         <li><b>Governance:</b> every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what comes out, without the agent doing anything.</li>
       </ul>
