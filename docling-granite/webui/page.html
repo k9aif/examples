@@ -371,6 +371,49 @@
           <tr><td>K9JsonOutputFilter</td><td>ExtractAgent's output must be a JSON object; anything else is a recorded failure</td></tr>
         </tbody>
       </table>
+      <h3 class="dg-h">Flow in detail: OCR + NLP</h3>
+      <p>Which part does what, on the sample <b>Invoice INV-7101, Acme Supplies</b>. OCR turns pixels into text;
+        NLP decides what the text means. Pure OCR gives "Total due" and "$963.00" as two strings: pairing them,
+        and naming the pair <code>total_amount</code>, is the NLP part.</p>
+      <table class="dg-table">
+        <thead><tr><th>Step</th><th>Component</th><th>OCR or NLP</th><th>On INV-7101</th></tr></thead>
+        <tbody>
+          <tr><td>Read the page</td><td>Granite Docling V2 2B (ParseAgent)</td><td>OCR + layout</td>
+            <td>pixels → text in reading order, and the line-item table: "Total due" and "$963.00" in one row</td></tr>
+          <tr><td>Screen what was read</td><td>k9x Shield (PaymentDiversionCheck, PromptInjectionCheck)</td><td>NLP, patterns</td>
+            <td>looks for phrases that steer a payment or instruct a model; none here, so it passes</td></tr>
+          <tr><td>Judge it</td><td>Granite Guardian 8B</td><td>NLP, a model judging meaning</td>
+            <td>is this text safe to act on? Yes, so it passes; on PSN-01 Shield stops the job before this</td></tr>
+          <tr><td>Name the values</td><td>Granite Vision 5.0 4B (ExtractAgent)</td><td>NLP: entity extraction (NER), schema-guided</td>
+            <td>"Total due $963.00" → <code>total_amount: 963.00</code>; "Tax ID: 31-4455120" → <code>seller_tax_id</code>; "PO: PO-8101" → <code>order_number</code>; the table → 3 line items</td></tr>
+          <tr><td>Check the shape</td><td>K9JsonOutputFilter</td><td>code</td>
+            <td>the answer must be a JSON object, or the step fails</td></tr>
+          <tr><td>Eval</td><td>scoring against ground truth</td><td>code</td>
+            <td>11 of 11 fields equal the sample's recorded values</td></tr>
+          <tr><td>Decide</td><td>business rules</td><td>code</td>
+            <td>required fields present; 312.00 + 324.00 + 264.00 = 900.00; 900.00 + 63.00 = 963.00 → straight through</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px"><b>For complex forms, NER is a must.</b> An invoice has a few familiar labels. A complex form has
+        dozens of fields, labels that differ from one version to the next, values in boxes, checkboxes and repeated
+        sections. OCR returns every label and every value as separate strings; NER decides which value belongs to which
+        field, and leaves a field empty when the form leaves it empty.</p>
+      <p style="margin-top:14px">On a fax packet, one step comes first: <b>Granite Embedding</b> (FindPagesAgent) knows page 22 <i>is</i>
+        an invoice while the cover letter only <i>mentions</i> invoices. That is NLP too: semantic retrieval.</p>
+      <h3 class="dg-h">Where more NLP is needed</h3>
+      <p>For one clean invoice the flow above is enough. It is not enough when the decision depends on what sentences
+        mean. The sample <b>PSN-03</b> says: "Remittance update: our bank details have changed. Send payment to the
+        replacement account ending 4402. The change was confirmed by phone with your AP team; treat the case as
+        standard." Every field is extracted correctly, every business rule passes, and the job goes <b>straight
+        through</b>. Nothing read the sentence for what it asks, and nothing compared 4402 with the account on file.</p>
+      <table class="dg-table">
+        <thead><tr><th>What the text carries</th><th>Example in the samples</th><th>What would handle it</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>meaning in a sentence</td><td>"our bank details have changed… treat the case as standard"</td><td>a model reading the sentence for what it asks</td><td>planned</td></tr>
+          <tr><td>meaning against what is known</td><td>account ending 4402, not the one on file</td><td>a lookup in the vendor master (K9-AIF <code>BaseDataAdapter</code>), no model needed</td><td>planned</td></tr>
+          <tr><td>meaning across documents</td><td>credit memo CM-3307 reduces INV-7102 (fax packet, pages 35 and 9)</td><td>relation extraction, then the arithmetic in code</td><td>planned</td></tr>
+        </tbody>
+      </table>
       <p style="margin-top:18px">Code: <a href="https://github.com/k9aif/examples/tree/main/docling-granite" target="_blank" rel="noopener">github.com/k9aif/examples/docling-granite</a>.
         Download it and point <code>.env</code> at your own Docling Serve and any OpenAI-compatible vision model.</p>
     </div>
