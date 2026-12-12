@@ -16,9 +16,10 @@ process, so route() calls the orchestrator the route names and returns its resul
 
 router.messaging: on (production, separate services; production-design.md). The Router publishes each event to
 its route's topic and returns an acknowledgement, not the result; each orchestrator runs in its own process and
-consumes its topic. That needs, besides the YAML change (a topic per route): a message bus given to the Router, the
-orchestrators started as consumers instead of registered here, and a results store the page reads (Redis in the
-production design). This module refuses to start with messaging on until those are in place, rather than failing
+consumes its topic. That needs, besides the YAML change (a topic per route; from k9-aif 1.39.0 K9EventRouter
+refuses to start when a route has none, and `k9aif inspect` K9-RTR-001 reports it): a message bus given to the
+Router, the orchestrators started as consumers instead of registered here, and a results store the page reads
+(Redis in the production design). This module refuses to start with messaging on until those are in place, rather than failing
 on the first request.
 """
 
