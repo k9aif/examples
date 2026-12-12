@@ -7,7 +7,9 @@ the standards every example's code and page follow. The reference example is `do
 ## Architecture
 
 - **Every request enters through a Router.** Router → Orchestrator → Squad → Agent, always. In one process use
-  `K9EventRouter` with a `router.yaml` and `messaging: off` (k9-aif 1.38.0); with separate services, `messaging: on`.
+  `K9EventRouter` with a `router.yaml` and `messaging: off` (k9-aif 1.38.0); with separate services, `messaging: on`,
+  and every route needs a topic (k9-aif 1.39.0 refuses to start without one; `k9aif inspect` K9-RTR-001). Wire the
+  Router in its own module, `router.py` (reference: `docling-granite/intake/router.py`). Framework Developer Guide 7.3.
   Nothing calls an orchestrator, squad or model service directly from a web handler or at start-up.
 - **Every model call is made by an agent** in a squad, so governance (k9x Shield, then a guardian model) screens its
   input and output by construction. That includes indexing and any start-up work.
