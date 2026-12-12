@@ -280,7 +280,7 @@
       <h2>Workflow: the K9-AIF framework and its components</h2>
       <ul class="dg-steps-list">
         <li><b>Job queue:</b> one job runs, at most five wait, one per visitor.</li>
-        <li><b>Router:</b> every request enters here (K9EventRouter, <code>router.yaml</code>, messaging off: one process, so it calls the orchestrator directly, no Kafka).</li>
+        <li><b>Router:</b> every request enters here (K9EventRouter, <code>router.yaml</code>, messaging off: one process, so it calls the orchestrator directly, no Kafka). Wired in its own module, <a href="https://github.com/k9aif/examples/blob/main/docling-granite/intake/router.py" target="_blank" rel="noopener">intake/router.py</a>.</li>
         <li><b>IntakeOrchestrator → document_intake squad:</b> Granite Docling reads, and Granite Vision always extracts the fields. In this demo, the sample invoices come from our own sample dataset with their correct values recorded, so each extraction is checked against them. Documents with no recorded values (the handwritten samples, uploads, and packet pages other than the invoices) have none, so Vision additionally transcribes the page on its own, without Docling's text, and the two readings, Docling's and Vision's, are compared word by word. An upload is treated like a production document: it has no recorded values, so it always gets this second reading.</li>
         <li><b>EmbeddingOrchestrator → embedding_squad</b> (Find pages): the packet is screened and indexed once; each question then ranks the pages.</li>
         <li><b>Governance:</b> every agent is a K9-AIF agent, so k9x Shield and then Granite Guardian screen what goes in and what comes out, without the agent doing anything.</li>
@@ -595,7 +595,7 @@
           <tr><td>Page and API</td><td>one container on PowerAI</td><td>ECS Fargate behind an Application Load Balancer, 2+ tasks</td></tr>
           <tr><td>Edge</td><td>Cloudflare Tunnel</td><td>CloudFront + AWS WAF (rate limits, bot control, size limits)</td></tr>
           <tr><td>Users</td><td>anonymous session</td><td>sign-in through the organisation's identity provider (K9-AIF OIDCAuthenticator); sessions in Redis</td></tr>
-          <tr><td>Router</td><td>K9EventRouter, <code>router.yaml</code> with messaging: off: every request enters here, all in one process, no Kafka</td><td>K9EventRouter in the web tasks: <code>admit()</code> signs the identity; <code>router.messaging: on</code> publishes each request to its Amazon MSK (Kafka) domain topic</td></tr>
+          <tr><td>Router</td><td>K9EventRouter, <code>router.yaml</code> with messaging: off: every request enters here, all in one process, no Kafka</td><td>K9EventRouter in the web tasks: <code>admit()</code> signs the identity; <code>router.messaging: on</code> publishes each request to its Amazon MSK (Kafka) domain topic; each route names its topic, or the Router refuses to start (k9-aif 1.39.0)</td></tr>
           <tr><td>Job queue</td><td>in memory, 1 running, 5 waiting</td><td>the MSK topics themselves; orchestrator workers consume them; quotas per user and per tenant</td></tr>
           <tr><td>Orchestration</td><td>inside the web process</td><td>separate workers running IntakeOrchestrator, unchanged; scale on queue depth</td></tr>
           <tr><td>Granite models</td><td>Mac mini (Docling, Vision), PowerAI (Guardian, Embedding)</td><td>vLLM GPU pools, one per model, so a burst of documents can't starve Guardian</td></tr>
