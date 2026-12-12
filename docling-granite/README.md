@@ -56,9 +56,13 @@ flow (`intake/scoring.py`); the squad itself gets the document only, never the a
 | Path | What |
 |---|---|
 | `config/config.yaml` | models, Docling, k9x Shield checks, Granite Guardian, filters |
+| `config/router.yaml` | the Router's routes (event type -> orchestrator), `messaging: off` |
+| `intake/router.py` | the Router (`K9EventRouter`): every request enters here |
 | `intake/agents/*.yaml`, `intake/squads.yaml` | the agents and the squad |
 | `intake/squad_agents.py` | ParseAgent, ExtractAgent |
-| `intake/orchestrator.py` | IntakeOrchestrator |
+| `intake/orchestrator.py` | IntakeOrchestrator, EmbeddingOrchestrator |
+| `intake/runtime.py` | config, governance, squads and orchestrators, built once per process |
+| `intake/documents.py` | a document, the packet index and a Find pages question, each a request to the Router |
 | `intake/jobs.py` | the job queue |
 | `webui/` | the page (`page.html` + `build_shell.py` -> `static/index.html`, with the k9x.ai menu and footer) |
 | `design.md` | design notes |

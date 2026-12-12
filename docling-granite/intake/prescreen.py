@@ -66,10 +66,10 @@ def write_record(truth_path: Path, images: List[str], guards: List[str], framewo
 
 def main() -> int:
     import importlib.metadata as md
-    from . import runtime
-    images = runtime.packet_images()
+    from . import documents, runtime
+    images = documents.packet_images()
     print(f"Screening {len(images)} pages through the governed flow (a few minutes)...")
-    out = runtime.index_packet(force_screen=True)
+    out = documents.index_packet(force_screen=True)
     if out.get("status") != "completed":
         print(f"NOT recorded: {out.get('status')}: {out.get('reason')}")
         return 1
@@ -78,7 +78,7 @@ def main() -> int:
     guardian = ((cfg.get("governance") or {}).get("guardian") or {})
     guards = [f"k9x Shield ({', '.join((shield.get('ingress') or {}).get('checks', []))})",
               f"Granite Guardian ({guardian.get('model')})"]
-    rec = write_record(runtime.PACKET / "truth.json", images, guards, md.version("k9-aif"))
+    rec = write_record(documents.PACKET / "truth.json", images, guards, md.version("k9-aif"))
     print(f"Recorded: {len(rec['pages'])} pages screened at {rec['screened_at']} by {'; '.join(guards)} "
           f"in {out.get('seconds')} s")
     return 0

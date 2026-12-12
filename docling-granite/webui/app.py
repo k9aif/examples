@@ -29,8 +29,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from intake.jobs import JobQueue, QueueRefused          # noqa: E402
-from intake.runtime import (load_env, orchestrator, page_image, run_document, index_packet,  # noqa: E402
-                            packet_truth, search_pages)
+from intake.documents import index_packet, packet_truth, page_image, run_document, search_pages  # noqa: E402
+from intake.runtime import load_env, orchestrator       # noqa: E402
 from intake.page_index import CollectionMissing         # noqa: E402
 from intake.explain import explain                     # noqa: E402
 from intake.grading import grade                       # noqa: E402
