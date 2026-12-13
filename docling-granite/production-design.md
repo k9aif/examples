@@ -40,6 +40,10 @@ What changes is where each part runs and which K9-AIF building block backs it.
 
 ## 3. Deployment
 
+The picture on the page's Production tab is `webui/diagrams/docling-granite-aws.svg` (drawn by
+`webui/diagrams/make_aws_diagram.py`); the same picture as Mermaid, to download and customize, is
+`webui/diagrams/docling-granite-aws.mmd`. Change the generator, the Mermaid file and this section together.
+
 ```plantuml
 @startuml
 skinparam shadowing false
@@ -52,15 +56,18 @@ cloud "AWS account, one VPC, private subnets" {
   node "Router (K9EventRouter)\nadmit(), router.yaml\nmessaging: on" as rtr
   queue "Amazon MSK (Kafka)\ndomain topics" as q
   queue "Amazon MSK (Kafka)\nhil.requests.<queue>" as hq
-  node "ECS Fargate: orchestrator workers\n(IntakeOrchestrator, squad, agents,\nk9x Shield)" as orch
+  node "ECS Fargate: orchestrator workers\n(IntakeOrchestrator, EmbeddingOrchestrator,\nsquads, agents, k9x Shield)" as orch
   database "ElastiCache Redis\nsessions, results (TTL)" as redis
   database "Amazon RDS PostgreSQL\nhil_pending (paused flows)" as pg
   storage "S3 (SSE-KMS)\nuploads, 1-day lifecycle" as s3
-  node "EKS GPU node group (g6 / g6e)" as gpu {
+  node "EKS CPU node group" as cpu {
     component "Docling Serve (CPU pods)" as dsrv
+  }
+  node "EKS GPU node group (g6 / g6e), one pool per model" as gpu {
     component "vLLM: Granite Docling V2 2B" as vdoc
     component "vLLM: Granite Vision 5.0 4B" as vvis
     component "vLLM: Granite Guardian" as vgrd
+    component "Granite Embedding 748M (own pods)" as vemb
   }
   node "K9X HIL" as hil
 }
@@ -76,11 +83,14 @@ orch --> dsrv : convert
 dsrv --> vdoc : page images
 orch --> vvis : page image + text
 orch --> vgrd : screen every agent's in and out
+orch --> vemb : page search
 orch --> redis : result
 orch --> hq : review task (RequiresHIL)
 orch --> pg : pause
 rtr --> pg : resume by correlation_id
-hq --> hil
+hq --> hil : task
+hil --> hq : decision (hil.replies.*)
+hq --> rtr : resumes the flow
 @enduml
 ```
 
@@ -93,6 +103,7 @@ The models are the expensive, slow part, so they are sized on their own, apart f
 | Granite Docling V2 2B | vLLM on GPU (NVIDIA L4 24 GB, `g6`), behind Docling Serve | continuous batching serves many pages at once on one GPU | pending pages (KEDA on queue depth), GPU utilisation |
 | Granite Vision 5.0 4B | vLLM on GPU (`g6`), OpenAI-compatible | same; the app calls it through the K9 Model Router (`llm_invoke`, `vision` capability) | requests waiting, GPU utilisation |
 | Granite Guardian | vLLM on GPU (`g6`) | every agent's input and output goes through it: the most-called model | requests waiting |
+| Granite Embedding 748M Vision R2 | its own GPU pods (a multi-vector page-image model; serving stack to confirm) | Find pages: embeds the packet once, then each question | requests waiting |
 | Docling Serve | CPU pods | layout, splitting pages, assembling results | CPU, pages waiting |
 
 - **One model per GPU pool**, so a burst of large documents can't starve Guardian (which every step needs).

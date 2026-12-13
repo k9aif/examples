@@ -236,6 +236,22 @@ def sample_file(name: str):
     return FileResponse(f, headers={"Cache-Control": "public, max-age=3600"})
 
 
+DIAGRAMS = Path(__file__).resolve().parent / "diagrams"
+DIAGRAM_TYPES = {".svg": "image/svg+xml", ".mmd": "text/plain; charset=utf-8"}
+
+
+@api.get("/diagrams/{name}")
+def diagram_file(name: str):
+    """The Production tab's AWS diagram: the SVG it shows, and its Mermaid source to download and customize."""
+    f = (DIAGRAMS / name).resolve()
+    if f.parent != DIAGRAMS or not f.is_file() or f.suffix.lower() not in DIAGRAM_TYPES:
+        raise HTTPException(404)
+    headers = {"Cache-Control": "public, max-age=3600"}
+    if f.suffix.lower() == ".mmd":
+        headers["Content-Disposition"] = f'attachment; filename="{f.name}"'
+    return FileResponse(f, media_type=DIAGRAM_TYPES[f.suffix.lower()], headers=headers)
+
+
 # Find pages: Granite Embedding over one built-in 40-page packet (no uploads). At start the packet goes through the
 # governed embedding_squad: Granite Docling reads each page, k9x Shield and Granite Guardian screen the text, and only
 # then Granite Embedding indexes it. Each question runs the same squad (action search); the answer is checked against

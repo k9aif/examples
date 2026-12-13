@@ -1,0 +1,77 @@
+%% Docling + IBM Granite, governed by K9-AIF: sample AWS production deployment.
+%% A proposal for review, not a deployed system. Source: docling-granite/production-design.md.
+%% Paste into https://mermaid.live, draw.io (Arrange > Insert > Advanced > Mermaid) or any Mermaid renderer.
+%% Solid: messaging on (production). Dashed: messaging off, one process (the demo).
+flowchart LR
+  subgraph users["Users and identity"]
+    U["Users<br/>signed in"]
+    IDP["Identity provider<br/>Amazon Cognito, or your own OIDC"]
+  end
+
+  subgraph edge["AWS edge (global)"]
+    R53["Amazon Route 53<br/>DNS"]
+    CF["CloudFront + AWS WAF<br/>rate limits, bot control, size limits;<br/>custom origin header"]
+  end
+
+  subgraph account["AWS account · one region"]
+    subgraph regional["Regional services"]
+      S3["Amazon S3<br/>SSE-KMS; uploads, 1-day lifecycle;<br/>VPC gateway endpoint"]
+      SM["AWS Secrets Manager<br/>API keys, model credentials"]
+      CW["CloudWatch + OpenTelemetry<br/>traces per job"]
+    end
+
+    subgraph vpc["Amazon VPC · multi-AZ"]
+      subgraph pub["Public subnets"]
+        ALB["Application Load Balancer"]
+      end
+
+      subgraph priv["Private subnets"]
+        WEB["Web / API · ECS Fargate<br/>2+ tasks across AZs"]
+        RTR["Router · K9EventRouter<br/>in the web tasks; admit() signs the identity;<br/>router.yaml: on → MSK, off → direct call"]
+        ORCH["Orchestrator workers · ECS Fargate<br/>IntakeOrchestrator, EmbeddingOrchestrator:<br/>squads and agents unchanged;<br/>k9x Shield on every agent; scale on lag"]
+
+        subgraph msk["Amazon MSK (Kafka)"]
+          DT["Domain topics<br/>docling.intake<br/>docling.packet.index<br/>docling.pages.find"]
+          HT["HIL topics<br/>hil.requests.&lt;queue&gt;<br/>hil.replies.*"]
+        end
+
+        HIL["K9X HIL<br/>review tasks (k9x.hil.task/v1)"]
+        REDIS[("ElastiCache Redis<br/>sessions; results with a TTL")]
+        PG[("Amazon RDS PostgreSQL<br/>hil_pending: paused flows;<br/>orchestrators write, Router reads")]
+
+        subgraph eks["Amazon EKS · private nodes"]
+          subgraph cpu["CPU node group"]
+            DS["Docling Serve<br/>CPU pods: layout, pages"]
+          end
+          subgraph gpu["GPU node group · NVIDIA L4 (g6), one pool per model"]
+            GD["Granite Docling V2 2B<br/>vLLM"]
+            GV["Granite Vision 5.0 4B<br/>vLLM, OpenAI-compatible"]
+            GG["Granite Guardian<br/>vLLM; fail closed"]
+            GE["Granite Embedding 748M<br/>own GPU pods; page search"]
+          end
+        end
+      end
+    end
+  end
+
+  U -->|DNS| R53
+  U -->|"sign in (OIDC)"| IDP
+  U -->|HTTPS| CF
+  CF -->|to the origin| ALB
+  ALB --> WEB
+  WEB -->|"call · admit()"| RTR
+  WEB -->|upload| S3
+  WEB --> REDIS
+  RTR -->|"messaging: on · publish"| DT
+  RTR -.->|"messaging: off · direct call"| ORCH
+  DT -->|consume| ORCH
+  ORCH -->|"review task (RequiresHIL)"| HT
+  ORCH -->|pause| PG
+  HT -->|task| HIL
+  HIL -->|decision| HT
+  HT -->|"hil.replies.* · resumes the flow"| RTR
+  ORCH --> DS
+  DS --> GD
+  ORCH --> GV
+  ORCH -->|every agent's input and output| GG
+  ORCH --> GE
