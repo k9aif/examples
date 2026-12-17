@@ -43,6 +43,9 @@
     .dg-zoom { position: fixed; inset: 0; z-index: 1000; background: rgba(10,14,22,.85); display: flex;
                align-items: center; justify-content: center; cursor: zoom-out; padding: 24px; }
     .dg-zoom img { max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+    .dg-zoom.fill img { width: 100%; height: 100%; object-fit: contain; background: none; box-shadow: none; }
+    .dg-zoom.fill { padding: 12px; }
+    .dg-zoomable { cursor: zoom-in; }
     .dg-preview { margin-top: 12px; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; background: #f6f8fb;
                   height: 260px; display: flex; align-items: flex-start; justify-content: center; }
     .dg-preview img { width: 100%; object-fit: cover; object-position: top; }
@@ -676,9 +679,11 @@
         and the same governance. What changes is where each part runs and which K9-AIF building block backs it.
         A proposal for review, not a deployed system.</p>
       <figure class="dg-figure">
-        <img src="diagrams/docling-granite-aws.svg" width="1440" height="745" loading="lazy" style="width:100%;height:auto"
+        <img id="aws-diagram" class="dg-zoomable" tabindex="0" role="button" title="Click to see it bigger"
+          src="diagrams/docling-granite-aws.svg" width="1440" height="745" loading="lazy" style="width:100%;height:auto"
           alt="Sample AWS deployment: users sign in through an identity provider and reach CloudFront and AWS WAF, then an Application Load Balancer and the web service on ECS Fargate. Every request enters through the Router (K9EventRouter, admit()), which publishes to Amazon MSK domain topics; orchestrator workers on ECS Fargate consume them and call Docling Serve on EKS CPU pods and the Granite models on EKS GPU pods (Granite Docling, Granite Vision, Granite Guardian, Granite Embedding). A review task goes to K9X HIL on the topic hil.requests; the decision returns on hil.replies to the Router, which resumes the paused flow from hil_pending in Amazon RDS PostgreSQL. Sessions and results in ElastiCache Redis, uploads in Amazon S3, secrets in AWS Secrets Manager, traces in CloudWatch.">
-        <figcaption><a href="diagrams/docling-granite-aws.svg" download="docling-granite-aws.svg">Download SVG</a> ·
+        <figcaption>Click the diagram to see it bigger (Esc or click to close). ·
+          <a href="diagrams/docling-granite-aws.svg" download="docling-granite-aws.svg">Download SVG</a> ·
           <a href="diagrams/docling-granite-aws.mmd" download="docling-granite-aws.mmd">Download Mermaid (.mmd)</a>
           to customize it in <a href="https://mermaid.live" target="_blank" rel="noopener">Mermaid Live</a> or draw.io.</figcaption>
       </figure>
@@ -846,12 +851,20 @@
   }
   $("sample").addEventListener("change", function () { $("file").value = ""; preview(); });
   $("file").addEventListener("change", preview);
-  $("preview").addEventListener("click", function () {
-    var img = $("preview").querySelector("img"); if (!img) return;
-    var z = document.createElement("div"); z.className = "dg-zoom"; z.innerHTML = '<img alt="" src="' + img.src + '">';
+  // Click to see an image bigger: the document preview, and the AWS diagram filling the screen.
+  function zoom(src, fill) {
+    var z = document.createElement("div"); z.className = "dg-zoom" + (fill ? " fill" : "");
+    z.innerHTML = '<img alt="" src="' + src + '">';
     var close = function () { z.remove(); document.removeEventListener("keydown", esc_); };
     var esc_ = function (e) { if (e.key === "Escape") close(); };
     z.addEventListener("click", close); document.addEventListener("keydown", esc_); document.body.appendChild(z);
+  }
+  $("preview").addEventListener("click", function () {
+    var img = $("preview").querySelector("img"); if (img) zoom(img.src, false);
+  });
+  $("aws-diagram").addEventListener("click", function () { zoom(this.src, true); });
+  $("aws-diagram").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(this.src, true); }
   });
 
   $("run").addEventListener("click", function () {
