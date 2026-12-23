@@ -84,6 +84,9 @@ router:
 signals:
   enabled: "${SIGNALS_ENABLED:-true}"
   app: docling_granite
+  project: document-ai            # k9-aif 1.42.0: K9X Signals groups applications by project
+  team: k9x-examples
+  env: "${SIGNALS_ENV:-dev}"      # ubuntu/build-run.sh sets prod for the hosted demo
   sink: "${SIGNALS_SINK:-jsonl}"
   capture: metadata
   jsonl:

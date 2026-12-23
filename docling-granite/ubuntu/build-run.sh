@@ -44,6 +44,7 @@ case "$cmd" in
       -p "127.0.0.1:${HOST_PORT}:8123" \
       --env-file "$APP_DIR/.env" \
       -e K9_ENV=production \
+      -e SIGNALS_ENV=prod \
       -e BASE_PATH="${BASE_PATH:-/docling-granite}" \
       "$IMAGE"
     for _ in $(seq 1 40); do

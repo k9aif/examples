@@ -30,6 +30,8 @@ GUARDIAN_MODEL=granite4.1-guardian:8b
 # K9X Signals; with K9_ENV=production a broker that cannot be reached stops start-up.
 SIGNALS_ENABLED=true
 SIGNALS_SINK=jsonl
+# The environment Signals shows (project document-ai, team k9x-examples are in config.yaml; k9-aif 1.42.0)
+SIGNALS_ENV=dev
 # KAFKA_BROKER=<powerai-ip>:9092     # in the container on PowerAI: host.containers.internal:9092
 
 # ── Job queue: protects the shared models from abuse ──
