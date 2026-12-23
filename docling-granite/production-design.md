@@ -36,7 +36,7 @@ What changes is where each part runs and which K9-AIF building block backs it.
 | Paused HIL flows | (none: the demo only flags) | Amazon RDS PostgreSQL, `hil_pending` (`RoutingStateStore` on `PostgresDatabaseStorage`), shared by the orchestrators (write when a flow pauses) and the Router (finds and claims it by `correlation_id` when the decision arrives); not Redis: a review can wait days |
 | Quality checks | sample invoices checked against their recorded correct values; a second reading for documents with no recorded values (handwritten samples, uploads, non-invoice packet pages) | **Non-prod (testing):** a test set with recorded correct values, re-run before every release (a model, prompt or rule change); every reviewer's correction becomes a new test case. **Prod (live documents, no recorded answers):** a second reading on every document, as for an upload in the demo (it can be limited to risky documents to save cost: handwriting, poor scans, a failed rule, high value); business rules and vendor-master links on every document; a person reviews every failure |
 | Secrets | `.env` | AWS Secrets Manager (`AwsSecretAdapter`) |
-| Monitoring | logs | CloudWatch (`CloudWatchMonitor`), OpenTelemetry traces per job (`OTelMonitor`) |
+| Monitoring | logs; K9X Signals record of every request (`signals:`, a JSON-lines file or Kafka; metadata only) | CloudWatch (`CloudWatchMonitor`); every request's path as OpenTelemetry traces (`OTelSignalSink`, the same `signals:` block with `sink: otel`, to the organisation's collector), metadata only |
 
 ## 3. Deployment
 

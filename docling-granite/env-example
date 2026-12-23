@@ -25,6 +25,13 @@ GRANITE_EMBED_URL=http://<powerai-ip>:11436
 GUARDIAN_URL=http://host.containers.internal:11434
 GUARDIAN_MODEL=granite4.1-guardian:8b
 
+# ── K9X Signals (k9-aif 1.40.0): every request's path, Router to Agent, with no document text ──
+# jsonl (default): runtime/signals/docling_granite.jsonl. kafka: topic k9x.signals.docling_granite, read by
+# K9X Signals; with K9_ENV=production a broker that cannot be reached stops start-up.
+SIGNALS_ENABLED=true
+SIGNALS_SINK=jsonl
+# KAFKA_BROKER=<powerai-ip>:9092     # in the container on PowerAI: host.containers.internal:9092
+
 # ── Job queue: protects the shared models from abuse ──
 QUEUE_MAX_WAITING=5          # jobs waiting; the next one is refused with "busy, try in a minute"
 QUEUE_PER_VISITOR=1          # jobs per visitor at a time (waiting or running)

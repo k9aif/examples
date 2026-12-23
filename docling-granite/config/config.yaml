@@ -75,3 +75,18 @@ filters:
 # Router -> Orchestrator routes, messaging off (k9-aif 1.38.0): see router.yaml
 router:
   file: config/router.yaml
+
+# ── K9X Signals (k9-aif 1.40.0): every request's path, Router to Agent, recorded with no code ──
+# What is kept: who ran, how long, which model, tokens, how each step ended, which Shield check blocked.
+# Never the document, a prompt, an answer, or free text (error, message, reason) that could quote them.
+# Local: a JSON-lines file under runtime/signals/. On PowerAI: SIGNALS_SINK=kafka (topic
+# k9x.signals.docling_granite), read by K9X Signals. In production a broker that cannot be reached stops start-up.
+signals:
+  enabled: "${SIGNALS_ENABLED:-true}"
+  app: docling_granite
+  sink: "${SIGNALS_SINK:-jsonl}"
+  capture: metadata
+  jsonl:
+    path: ./runtime/signals/{app}.jsonl
+  kafka:
+    broker_url: "${KAFKA_BROKER:-localhost:9092}"
