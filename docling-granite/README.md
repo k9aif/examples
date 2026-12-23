@@ -26,8 +26,8 @@ page -> job queue (1 running, <= 5 waiting, 1 per visitor)
 k9x Shield and Granite Guardian are always on; if Guardian can't answer, the job stops (fail closed).
 
 Every request is recorded for K9X Signals (k9-aif 1.40.0, the `signals:` block in `config/config.yaml`, no code):
-each step from the Router to the agents, how it ended, every model call with its latency, and which Shield check
-blocked. Never the document, a prompt, an answer, or a message that could quote them. `SIGNALS_SINK=jsonl` writes
+each step from the Router to the agents, how it ended, every model call with its latency and (k9-aif 1.41.0) the
+token counts the model server reported and how the router chose the model, and which Shield check blocked. Never the document, a prompt, an answer, or a message that could quote them. `SIGNALS_SINK=jsonl` writes
 `runtime/signals/docling_granite.jsonl`; `kafka` sends it to `k9x.signals.docling_granite` for the K9X Signals app.
 
 ## Run it on your machine
